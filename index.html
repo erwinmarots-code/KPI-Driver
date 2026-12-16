@@ -543,7 +543,7 @@
 
       <!-- Petunjuk Cepat -->
       <div id="ceklisHintBar" class="w-full max-w-[700px] px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-xs text-blue-900 flex items-center justify-between gap-2">
-        <span><strong>Tips:</strong> Ketuk kotak slot (<code class="font-bold">[✓]</code> / <code class="font-bold">[!]</code> / <code class="font-bold">[ ]</code> / <code class="font-bold">[-]</code> / <code class="font-bold">IDLE</code>) untuk menyesuaikan status.</span>
+        <span><strong>Tips:</strong> Ketuk simbol slot (<code class="font-bold">✓</code> / <code class="font-bold">!</code> / <code class="font-bold">X</code> / <code class="font-bold">-</code>) untuk menyesuaikan status. Jam lapor tampil di bawah simbol <code class="font-bold">✓</code> / <code class="font-bold">!</code>.</span>
         <button type="button" onclick="resetManualChecklistOverrides()" class="shrink-0 font-bold underline hover:text-blue-700">Reset</button>
       </div>
 
@@ -630,16 +630,16 @@
         <div class="bg-slate-900 text-slate-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[10px] sm:text-[11px]">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
             <span class="inline-flex items-center gap-1 text-emerald-300">
-              <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/40 font-extrabold">[✓]</span> Tepat Waktu
+              <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/40 font-extrabold">✓</span> Tepat Waktu
             </span>
             <span class="inline-flex items-center gap-1 text-amber-300">
-              <span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/40 font-extrabold">[!]</span> Telat Lapor
+              <span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/40 font-extrabold">!</span> Telat Lapor
             </span>
             <span class="inline-flex items-center gap-1 text-rose-300">
-              <span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-400/40 font-extrabold">[ ]</span> Belum Lapor
+              <span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-400/40 font-extrabold">X</span> Tidak Lapor / Lewat Batas
             </span>
             <span class="inline-flex items-center gap-1 text-slate-300">
-              <span class="px-1.5 py-0.2 rounded bg-slate-600 border border-slate-500 font-extrabold">[-]</span> Belum Berangkat
+              <span class="px-1.5 py-0.2 rounded bg-slate-600 border border-slate-500 font-extrabold">-</span> Belum Waktunya / Idle
             </span>
           </div>
           <div id="cardFooterTimestamp" class="text-slate-400 font-medium shrink-0">
@@ -900,7 +900,7 @@
       <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Update Lokasi Supir (Slot 08:00, 13:00 & 18:00)</h2>
-          <p class="text-sm text-slate-500">Menyimpan log ini langsung mencentang <code class="text-xs bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">[✓]</code> pada tab <strong>Ceklis WAG</strong> dan memperbarui skor <strong>Dashboard KPI</strong>.</p>
+          <p class="text-sm text-slate-500">Menyimpan log ini langsung menandai <code class="text-xs bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">✓</code> pada tab <strong>Ceklis WAG</strong> dan memperbarui skor <strong>Dashboard KPI</strong>.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="setQuickSlotTime('08:15')" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Slot 08:15</button>
@@ -1327,7 +1327,7 @@ function respond(obj, callback) {
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI KUNCI & DATA MASTER (DIPERBAIKI)
+    // 1. KONFIGURASI KUNCI & DATA MASTER
     // =========================================================================
     const STORAGE_KEYS = {
       WEBAPP_URL: "armada_v26_webapp_url",
@@ -1509,6 +1509,12 @@ function respond(obj, callback) {
       const m = totalMin % 60;
       return `${h}j ${m}m`;
     }
+    // Helper: format HH:mm dari Date (untuk keterangan jam di bawah simbol slot)
+    function formatTimeHHMM(d) {
+      if (!d || isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2,'0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
     function getPeriodeBulanTahun(s) {
       const d = parseSafeDate(s);
       if (!d) return "-";
@@ -1594,7 +1600,13 @@ function respond(obj, callback) {
         if (sess) sessionLogs = JSON.parse(sess) || [];
 
         const ov = localStorage.getItem(STORAGE_KEYS.OVERRIDES_CACHE);
-        if (ov) manualOverrides = JSON.parse(ov) || {};
+        if (ov) {
+          manualOverrides = JSON.parse(ov) || {};
+          // Migrasi: override lama ' ' (spasi) diubah menjadi 'X' (tidak lapor / mangkir)
+          Object.keys(manualOverrides).forEach(k => {
+            if (manualOverrides[k] === ' ') manualOverrides[k] = 'X';
+          });
+        }
       } catch (e) {
         console.warn("loadFromStorage error:", e);
         allTrips = INITIAL_TRIPS.map(normalizeTripRecord).filter(Boolean);
@@ -2001,47 +2013,79 @@ function respond(obj, callback) {
     }
 
     // =========================================================================
-    // 8. CEKLIS WAG (LOGIKA JADWAL DIPERBAIKI)
+    // 8. CEKLIS WAG (LOGIKA SIMBOL TUNGGAL + JAM LAPOR DI BAWAHNYA)
+    //    Status: ✓ (tepat waktu) | ! (telat) | X (tidak lapor/lewat batas) | - (belum waktunya/idle)
     // =========================================================================
     function getSlotStatusForTrip(trip, dateStr) {
       const slots = ['08:00','13:00','18:00'];
       const dayStart = new Date(dateStr + 'T00:00:00');
       const dayEnd   = new Date(dateStr + 'T23:59:59');
+      const now = new Date();
       const logs = allLocationLogs.filter(l => l.noPO === trip.noPO);
       const tBerangkat = parseSafeDate(trip.berangkat);
       const result = {};
-      
-      slots.forEach(slot => {
-        const [h,m] = slot.split(':').map(Number);
+
+      slots.forEach((slot, i) => {
+        const [h, m] = slot.split(':').map(Number);
         const wStart = new Date(dayStart); wStart.setHours(h - 1, 0, 0, 0);
         const wEnd   = new Date(dayStart); wEnd.setHours(h + 1, m, 0, 0);
-        
-        // JIKA SUPAIR BELUM BERANGKAT DI JAM TERSEBUT, MAKA TIDAK WAJIB LAPOR
-        if (tBerangkat && tBerangkat > wEnd) {
-          result[slot] = '-'; 
-          return;
+        const key = `${trip.noPO}_${dateStr}_${slot}`;
+
+        // Batas akhir jendela "telat" sebelum slot berikutnya dimulai
+        let extEnd;
+        if (i < slots.length - 1) {
+          const [nh] = slots[i + 1].split(':').map(Number);
+          extEnd = new Date(dayStart); extEnd.setHours(nh - 1, 0, 0, 0);
+        } else {
+          extEnd = new Date(dayEnd);
         }
 
-        const key = `${trip.noPO}_${dateStr}_${slot}`;
-        if (manualOverrides[key]) { result[slot] = manualOverrides[key]; return; }
-        
-        let status = ' ';
-        const inWindow = logs.some(l => {
+        const logInWindow = logs.find(l => {
           const d = parseSafeDate(l.waktu);
           return d && d >= wStart && d <= wEnd;
         });
-        
-        if (inWindow) {
-          status = '✓';
-        } else {
-          const anyToday = logs.some(l => {
-            const d = parseSafeDate(l.waktu);
-            return d && d >= dayStart && d <= dayEnd;
-          });
-          if (anyToday) status = '!';
+        const logLate = !logInWindow && logs.find(l => {
+          const d = parseSafeDate(l.waktu);
+          return d && d > wEnd && d < extEnd;
+        });
+
+        // Manual override lebih dulu
+        if (manualOverrides[key] !== undefined) {
+          const ov = manualOverrides[key];
+          let time = '';
+          if (ov === '✓' && logInWindow) {
+            time = formatTimeHHMM(parseSafeDate(logInWindow.waktu));
+          } else if (ov === '!' && (logLate || logInWindow)) {
+            const lg = logLate || logInWindow;
+            time = formatTimeHHMM(parseSafeDate(lg.waktu));
+          }
+          result[slot] = { status: ov, time };
+          return;
         }
-        result[slot] = status;
+
+        // Supir belum berangkat saat jendela berakhir → belum waktunya (-)
+        if (tBerangkat && tBerangkat > wEnd) {
+          result[slot] = { status: '-', time: '' };
+          return;
+        }
+
+        if (logInWindow) {
+          result[slot] = { status: '✓', time: formatTimeHHMM(parseSafeDate(logInWindow.waktu)) };
+          return;
+        }
+        if (logLate) {
+          result[slot] = { status: '!', time: formatTimeHHMM(parseSafeDate(logLate.waktu)) };
+          return;
+        }
+
+        // Tidak ada log: jika jendela sudah terlewati → X (tidak lapor/mangkir), selain itu → -
+        if (now > wEnd) {
+          result[slot] = { status: 'X', time: '' };
+        } else {
+          result[slot] = { status: '-', time: '' };
+        }
       });
+
       return result;
     }
 
@@ -2074,27 +2118,38 @@ function respond(obj, callback) {
         const trip = activeTrips.find(t => t.supir === d.nama) || null;
         if (trip) totalActive++;
         let slotCells = '';
+
         if (trip) {
           const st = getSlotStatusForTrip(trip, dateStr);
           ['08:00','13:00','18:00'].forEach(s => {
-            if (st[s] !== '-') totalSlotsExpected++;
-            if (st[s] === '✓') totalSlotsMet++;
+            const slotData = st[s];
+            const status = slotData.status;
+            if (status !== '-') totalSlotsExpected++;
+            if (status === '✓') totalSlotsMet++;
+
             const key = `${trip.noPO}_${dateStr}_${s}`;
-            const cls = st[s] === '✓' ? 'bg-emerald-50 text-emerald-800'
-                      : st[s] === '!' ? 'bg-amber-50 text-amber-800'
-                      : st[s] === '-' ? 'bg-slate-200 text-slate-500' 
-                      : 'bg-rose-50 text-rose-800';
+            const cls = status === '✓' ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                      : status === '!' ? 'bg-amber-50 text-amber-800 border-amber-300'
+                      : status === 'X' ? 'bg-rose-50 text-rose-800 border-rose-300'
+                      : 'bg-slate-100 text-slate-500 border-slate-300';
             const hi = highlightSlot===s || highlightSlot==='ALL' ? 'ring-1 ring-emerald-300' : '';
-            const label = st[s]==='✓'?'[✓]':st[s]==='!'?'[!]':st[s]==='-'?'[-]':'[ ]';
-            slotCells += `<td class="py-2 px-1 text-center">
-              <button type="button" onclick="cycleSlotOverride('${escapeJS(key)}')" class="slot-btn inline-flex items-center justify-center min-w-[36px] h-8 rounded-lg border border-slate-200 font-black text-sm ${cls} ${hi}">
-                ${label}
+            const timeHtml = slotData.time ? `<span class="text-[9px] font-bold text-slate-600 leading-none mt-0.5 whitespace-nowrap">${slotData.time}</span>` : '';
+
+            slotCells += `<td class="py-2 px-1 text-center align-middle">
+              <button type="button" onclick="cycleSlotOverride('${escapeJS(key)}')" class="slot-btn inline-flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1.5 py-1 rounded-lg border font-black text-base leading-none ${cls} ${hi}">
+                <span>${status}</span>
+                ${timeHtml}
               </button>
             </td>`;
           });
         } else {
-          ['08:00','13:00','18:00'].forEach(() => { slotCells += `<td class="py-2 px-1 text-center"><span class="inline-block px-2 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold">IDLE</span></td>`; });
+          ['08:00','13:00','18:00'].forEach(() => {
+            slotCells += `<td class="py-2 px-1 text-center align-middle">
+              <span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-black text-base leading-none">-</span>
+            </td>`;
+          });
         }
+
         return `<tr class="hover:bg-slate-50">
           <td class="py-2 px-2 text-center text-xs font-bold text-slate-500">${idx+1}</td>
           <td class="py-2 px-2"><div class="text-xs font-bold text-slate-900">${escapeHtml(d.nama)}</div><div class="text-[10px] text-slate-500">${escapeHtml(d.nopol)}</div></td>
@@ -2115,9 +2170,16 @@ function respond(obj, callback) {
     }
 
     function cycleSlotOverride(key) {
-      const cur = manualOverrides[key] || ' ';
-      const next = cur === ' ' ? '✓' : cur === '✓' ? '!' : cur === '!' ? '-' : cur === '-' ? ' ' : '✓';
-      if (next === ' ') delete manualOverrides[key];
+      const cur = manualOverrides[key];
+      let next;
+      if (cur === undefined) next = '✓';
+      else if (cur === '✓') next = '!';
+      else if (cur === '!') next = 'X';
+      else if (cur === 'X') next = '-';
+      else if (cur === '-') next = undefined;
+      else next = '✓';
+
+      if (next === undefined) delete manualOverrides[key];
       else manualOverrides[key] = next;
       persist();
       renderCeklisWAG();
@@ -2181,9 +2243,10 @@ function respond(obj, callback) {
       const lines = [`*LAPORAN PANTAUAN LOKASI ARMADA*`, `Tanggal: ${formatTanggalIndonesia(dateStr)}`, `Jadwal Wajib: 08:00 | 13:00 | 18:00 WITA (±1 jam)`, `-------------------------------------`];
       active.forEach((t, i) => {
         const st = getSlotStatusForTrip(t, dateStr);
+        const fmt = (s) => { const x = st[s]; return x.status + (x.time ? ' ' + x.time : ''); };
         lines.push(`${i+1}. ${t.noPO} | ${t.supir} | ${t.nopol}`);
         lines.push(`   Tujuan: ${t.tujuan}`);
-        lines.push(`   Slot: 08 ${st['08:00']} | 13 ${st['13:00']} | 18 ${st['18:00']}`);
+        lines.push(`   Slot 08: ${fmt('08:00')} | 13: ${fmt('13:00')} | 18: ${fmt('18:00')}`);
       });
       copyToClipboard(lines.join('\n'), 'Laporan WA tersalin.');
     }
@@ -2308,7 +2371,7 @@ function respond(obj, callback) {
       copyToClipboard(rows.join('\t'), 'Baris siap tempel ke Google Sheet.');
     }
 
-        function populateUpdateDropdown() {
+    function populateUpdateDropdown() {
       const sel = document.getElementById('updSelectPO');
       if (!sel) return;
       const cur = sel.value;
@@ -2419,7 +2482,7 @@ function respond(obj, callback) {
     // =========================================================================
     // 11. FORM LOG LOKASI & KONEKSI
     // =========================================================================
-        function populateLokasiDropdown() {
+    function populateLokasiDropdown() {
       const sel = document.getElementById('lokSelectPO');
       if (!sel) return;
       const cur = sel.value;
