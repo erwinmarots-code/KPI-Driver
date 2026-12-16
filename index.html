@@ -59,6 +59,90 @@
     @media (prefers-reduced-motion: reduce) {
       .progress-fill, .slot-btn, * { transition: none !important; animation: none !important; }
     }
+
+    /* Tampilan tabel Ceklis WAG: dirapikan mengikuti referensi visual.
+       Hanya mengatur presentasi; logika, event handler, dan data tidak diubah. */
+    #capture-card .overflow-x-auto > table {
+      width: 100%;
+      min-width: 650px;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: #fff;
+    }
+    #capture-card .overflow-x-auto > table thead tr {
+      height: 36px;
+      background: #101a2e;
+    }
+    #capture-card .overflow-x-auto > table thead th {
+      padding: 9px 8px;
+      color: #fff;
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    #capture-card .overflow-x-auto > table thead th:nth-child(1) { width: 5%; }
+    #capture-card .overflow-x-auto > table thead th:nth-child(2) { width: 26%; }
+    #capture-card .overflow-x-auto > table thead th:nth-child(3) { width: 28%; }
+    #capture-card .overflow-x-auto > table thead th:nth-child(4),
+    #capture-card .overflow-x-auto > table thead th:nth-child(5),
+    #capture-card .overflow-x-auto > table thead th:nth-child(6) {
+      width: 10%;
+      text-align: center;
+    }
+    #capture-card .overflow-x-auto > table thead th:nth-child(7) {
+      width: 11%;
+      text-align: center;
+    }
+    #capture-card #checklistTableBody tr {
+      height: auto;
+      min-height: 60px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    #capture-card #checklistTableBody td {
+      padding: 7px 8px;
+      vertical-align: middle;
+      line-height: 1.35;
+      overflow: visible;
+    }
+    #capture-card #checklistTableBody td > div,
+    #capture-card #checklistTableBody td > span,
+    #capture-card #checklistTableBody td button,
+    #capture-card #checklistTableBody td button span {
+      opacity: 1 !important;
+      visibility: visible !important;
+      text-indent: 0 !important;
+      -webkit-text-fill-color: currentColor;
+    }
+    #capture-card #checklistTableBody td:nth-child(1),
+    #capture-card #checklistTableBody td:nth-child(4),
+    #capture-card #checklistTableBody td:nth-child(5),
+    #capture-card #checklistTableBody td:nth-child(6),
+    #capture-card #checklistTableBody td:nth-child(7) {
+      text-align: center;
+    }
+    #capture-card #checklistTableBody td:nth-child(2) > div:first-child,
+    #capture-card #checklistTableBody td:nth-child(3) {
+      font-size: 11px;
+    }
+    #capture-card #checklistTableBody td:nth-child(2) > div:last-child,
+    #capture-card #checklistTableBody td:nth-child(3) > div {
+      margin-top: 3px;
+      font-size: 9px;
+      line-height: 1.25;
+    }
+    #capture-card .slot-btn,
+    #capture-card #checklistTableBody td > span.inline-flex {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+      border-radius: 9px;
+      box-sizing: border-box;
+    }
+    #capture-card #checklistTableBody tr:hover {
+      background: #f8fafc;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1046,6 +1130,9 @@
   var callback = (e && e.parameter && e.parameter.callback) ? String(e.parameter.callback) : null;
   var result;
   try {
+    if (!isAuthorized(e && e.parameter ? e.parameter.api_key : '')) {
+      return respond({ status: 'error', message: 'API key tidak valid.' }, callback);
+    }
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : 'read_all';
     
@@ -1065,6 +1152,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    if (!isAuthorized(payload.api_key || '')) return jsonRes({ status: 'error', message: 'API key tidak valid.' });
     var action = payload.action || '';
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -1079,6 +1167,13 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Opsional: atur Script Property bernama ARMADA_API_KEY untuk mengaktifkan autentikasi.
+// Jika property belum dibuat, kompatibilitas deployment lama tetap dipertahankan.
+function isAuthorized(token) {
+  var expected = PropertiesService.getScriptProperties().getProperty('ARMADA_API_KEY');
+  return !expected || String(token || '') === String(expected);
 }
 
 function readAllData(ss) {
@@ -1461,6 +1556,11 @@ function respond(obj, callback) {
     function parseSafeDate(v) {
       const s = safeStr(v);
       if (!s) return null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [year, month, day] = s.split("-").map(Number);
+        const localDate = new Date(year, month - 1, day);
+        return isNaN(localDate.getTime()) ? null : localDate;
+      }
       const isoLike = s.includes("T") ? s : s.replace(" ","T");
       const d = new Date(isoLike);
       if (!isNaN(d.getTime())) return d;
@@ -1479,9 +1579,13 @@ function respond(obj, callback) {
       if (/(belum|menunggu|idle|tidak|n\/a|-)/i.test(str)) return 0;
       return fb;
     }
+    function toLocalDateStr(d) {
+      const pad = n => String(n).padStart(2,"0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
     function toLocalInputStr(d) {
       const pad = n => String(n).padStart(2,"0");
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${toLocalDateStr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
     function toSheetDateTimeStr(s) {
       const v = safeStr(s);
@@ -1716,16 +1820,32 @@ function respond(obj, callback) {
       if (!currentWebAppUrl) return { status:'local', message:'Tersimpan lokal (belum terhubung Apps Script)' };
       payload.api_key = currentApiKey || '';
       await postNoCors(currentWebAppUrl, payload);
-      await new Promise(r => setTimeout(r, 1200));
-      try {
-        const data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
-        applyServerData(data);
-        renderAll();
-        populateAllDropdowns();
-        return { status: 'ok', message: 'Tersimpan ke Google Sheet' };
-      } catch (e) {
-        return { status: 'ok_local_warn', message: 'Terkirim (verifikasi manual disarankan): ' + e.message };
+      // no-cors tidak memberikan respons server yang dapat dibaca. Karena itu,
+      // keberhasilan hanya dinyatakan setelah data yang spesifik ditemukan saat read-back.
+      await new Promise(r => setTimeout(r, 1600));
+      const data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
+      if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respons pembacaan ulang tidak valid.');
+
+      const same = (a, b) => normalizeDateStr(a).slice(0, 16) === normalizeDateStr(b).slice(0, 16);
+      let verified = false;
+      if (payload.action === 'new_trip') {
+        verified = (data.trips || []).some(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
+      } else if (payload.action === 'update_trip') {
+        const trip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
+        verified = !!trip && (!payload.aktual_bongkar || same(trip.aktual_bongkar, payload.aktual_bongkar)) &&
+          (!payload.aktual_kembali || same(trip.aktual_kembali, payload.aktual_kembali)) &&
+          (!payload.kondisi_kendaraan || safeStr(trip.kondisi_kendaraan) === safeStr(payload.kondisi_kendaraan)) &&
+          (!payload.kendala || safeStr(trip.kendala) === safeStr(payload.kendala));
+      } else if (payload.action === 'log_location') {
+        verified = (data.logs || []).some(l => safeStr(l.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase() &&
+          same(l.waktu_lapor, payload.waktu_lapor) && safeStr(l.keterangan) === safeStr(payload.keterangan));
       }
+      if (!verified) throw new Error('Data yang dikirim belum ditemukan pada pembacaan ulang Google Sheet. Periksa Sheet sebelum mencoba kirim ulang agar tidak terjadi data ganda.');
+
+      applyServerData(data);
+      renderAll();
+      populateAllDropdowns();
+      return { status: 'ok', message: 'Data terverifikasi tersimpan di Google Sheet.' };
     }
 
     // =========================================================================
@@ -2091,7 +2211,7 @@ function respond(obj, callback) {
 
     function renderCeklisWAG() {
       const dateInput = document.getElementById('monitorDateInput');
-      const dateStr = safeStr(dateInput?.value) || new Date().toISOString().slice(0,10);
+      const dateStr = safeStr(dateInput?.value) || toLocalDateStr(new Date());
       const filterMode = document.getElementById('rosterFilterSelect')?.value || 'ALL';
       const highlightSlot = document.getElementById('slotHighlightSelect')?.value || 'ALL';
 
@@ -2196,11 +2316,11 @@ function respond(obj, callback) {
       const inp = document.getElementById('monitorDateInput');
       const d = parseSafeDate(inp.value) || new Date();
       d.setDate(d.getDate() + delta);
-      inp.value = d.toISOString().slice(0,10);
+      inp.value = toLocalDateStr(d);
       renderCeklisWAG();
     }
     function setTodayMonitorDate() {
-      document.getElementById('monitorDateInput').value = new Date().toISOString().slice(0,10);
+      document.getElementById('monitorDateInput').value = toLocalDateStr(new Date());
       renderCeklisWAG();
     }
     function toggleCleanScreenshotMode(on) {
@@ -2211,27 +2331,112 @@ function respond(obj, callback) {
     // =========================================================================
     // 9. SCREENSHOT OTOMATIS (html2canvas)
     // =========================================================================
-    function downloadPosterImage() {
+    async function downloadPosterImage() {
       const card = document.getElementById('capture-card');
       if (!card) return;
-      
-      document.body.classList.add('clean-screenshot-mode');
-      showToast('Menyiapkan gambar...', 'info', 2000);
-      
-      setTimeout(() => {
-        html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
-          const link = document.createElement('a');
-          link.download = `Laporan_WAG_${document.getElementById('monitorDateInput').value}.png`;
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-          
-          document.body.classList.remove('clean-screenshot-mode');
-          showToast('Gambar berhasil diunduh.', 'success');
-        }).catch(err => {
-          document.body.classList.remove('clean-screenshot-mode');
-          showToast('Gagal membuat gambar: ' + err.message, 'error');
+      if (typeof html2canvas !== 'function') {
+        showToast('Library pembuat gambar belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        return;
+      }
+
+      const body = document.body;
+      body.classList.add('clean-screenshot-mode');
+      showToast('Menyiapkan gambar laporan...', 'info', 2500);
+
+      // Pastikan data tabel sudah dirender dan font siap sebelum proses capture.
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          allowTaint: false,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: Math.max(document.documentElement.clientWidth, card.scrollWidth),
+          onclone: clonedDoc => {
+            const clonedCard = clonedDoc.getElementById('capture-card');
+            if (!clonedCard) return;
+            clonedCard.style.width = card.getBoundingClientRect().width + 'px';
+            clonedCard.style.maxWidth = 'none';
+            clonedCard.style.height = 'auto';
+            clonedCard.style.overflow = 'visible';
+            clonedCard.querySelectorAll('#checklistTableBody tr').forEach(row => {
+              row.style.height = 'auto';
+              row.style.minHeight = '60px';
+              row.style.overflow = 'visible';
+            });
+            clonedCard.querySelectorAll('#checklistTableBody td').forEach(cell => {
+              cell.style.height = 'auto';
+              cell.style.minHeight = '60px';
+              cell.style.lineHeight = '1.35';
+              cell.style.overflow = 'visible';
+              cell.style.verticalAlign = 'middle';
+            });
+            // Ubah tombol interaktif hanya pada dokumen kloning menjadi elemen statis.
+            // html2canvas pada sebagian browser gagal melukis teks di dalam <button>.
+            clonedCard.querySelectorAll('#checklistTableBody button.slot-btn').forEach(button => {
+              const cs = clonedDoc.defaultView.getComputedStyle(button);
+              const staticCell = clonedDoc.createElement('div');
+              staticCell.innerHTML = button.innerHTML;
+              staticCell.className = button.className;
+              staticCell.removeAttribute('onclick');
+              Object.assign(staticCell.style, {
+                display: 'flex', flexDirection: 'column', alignItems: 'center',
+                justifyContent: 'center', boxSizing: 'border-box',
+                width: '44px', minWidth: '44px', height: '44px', minHeight: '44px',
+                padding: '4px', margin: '0 auto', borderRadius: '9px',
+                border: `1px solid ${cs.borderTopColor || '#cbd5e1'}`,
+                backgroundColor: cs.backgroundColor || '#f1f5f9',
+                color: cs.color || '#334155', fontSize: '16px',
+                fontWeight: '900', lineHeight: '1.15', textAlign: 'center',
+                visibility: 'visible', opacity: '1',
+                WebkitTextFillColor: cs.color || '#334155'
+              });
+              staticCell.querySelectorAll('span').forEach((span, index) => {
+                span.style.display = 'block';
+                span.style.visibility = 'visible';
+                span.style.opacity = '1';
+                span.style.color = index === 0 ? (cs.color || '#334155') : '#475569';
+                span.style.webkitTextFillColor = index === 0 ? (cs.color || '#334155') : '#475569';
+                span.style.fontSize = index === 0 ? '16px' : '9px';
+                span.style.fontWeight = '900';
+                span.style.lineHeight = '1.15';
+              });
+              button.replaceWith(staticCell);
+            });
+            clonedCard.querySelectorAll('#checklistTableBody td > span.inline-flex').forEach(el => {
+              el.style.display = 'inline-flex';
+              el.style.alignItems = 'center';
+              el.style.justifyContent = 'center';
+              el.style.visibility = 'visible';
+              el.style.opacity = '1';
+              el.style.color = '#64748b';
+              el.style.webkitTextFillColor = '#64748b';
+            });
+          }
         });
-      }, 300);
+
+        // Jangan unduh hasil kosong jika elemen belum memiliki baris data.
+        const rowCount = card.querySelectorAll('#checklistTableBody tr').length;
+        if (!rowCount || !canvas.width || !canvas.height) {
+          throw new Error('Data tabel belum tersedia untuk dibuat gambar. Muat ulang data lalu coba lagi.');
+        }
+
+        const dateValue = document.getElementById('monitorDateInput')?.value || 'laporan';
+        const link = document.createElement('a');
+        link.download = `Laporan_WAG_${dateValue}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Gambar PNG berhasil dibuat.', 'success');
+      } catch (err) {
+        showToast('Gagal membuat gambar: ' + (err?.message || err), 'error');
+      } finally {
+        body.classList.remove('clean-screenshot-mode');
+      }
     }
 
     // =========================================================================
@@ -2523,7 +2728,7 @@ function respond(obj, callback) {
     function setQuickSlotTime(hhmm) {
       const inp = document.getElementById('lokWaktu');
       if (!inp) return;
-      inp.value = new Date().toISOString().slice(0,10) + 'T' + hhmm;
+      inp.value = toLocalDateStr(new Date()) + 'T' + hhmm;
       evaluateSlotLokasi();
     }
     function evaluateSlotLokasi() {
@@ -2646,7 +2851,7 @@ function respond(obj, callback) {
     }
     function bindGlobalEvents() {
       const dInp = document.getElementById('monitorDateInput');
-      if (dInp && !dInp.value) dInp.value = new Date().toISOString().slice(0,10);
+      if (dInp && !dInp.value) dInp.value = toLocalDateStr(new Date());
     }
     function init() {
       loadFromStorage(); populateAllDropdowns(); bindGlobalEvents(); renderAll(); switchMainTab('dashboard');
