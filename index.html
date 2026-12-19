@@ -1346,26 +1346,49 @@ function handleLogLocation(ss, data) {
   if (!sheet) throw new Error('Sheet Log_Update_Lokasi_6_Jam tidak ditemukan.');
   var noPo = String(data.no_po || '').trim();
   if (!noPo) throw new Error('No. PO wajib dipilih.');
+  if (!data.waktu_lapor) throw new Error('Waktu laporan wajib diisi.');
+  var waktuLapor = parseDt(data.waktu_lapor);
+  if (!(waktuLapor instanceof Date) || isNaN(waktuLapor.getTime())) {
+    throw new Error('Waktu laporan tidak valid: ' + data.waktu_lapor);
+  }
+  var keterangan = String(data.keterangan || '').trim();
+  if (!keterangan) throw new Error('Keterangan lokasi wajib diisi.');
 
-  var poVals = sheet.getRange('B6:B250').getValues();
-  var targetRow = -1;
-  for (var i = 0; i &lt; poVals.length; i++) {
-    if (String(poVals[i][0] || '').trim() === '') {
-      targetRow = i + 6;
-      break;
+  // Idempotensi: jika request yang sama terkirim ulang, jangan membuat baris ganda.
+  var existing = sheet.getRange('B6:G250').getValues();
+  for (var i = 0; i &lt; existing.length; i++) {
+    var oldPo = String(existing[i][0] || '').trim();
+    var oldTime = existing[i][2]; // Kolom D dalam rentang B:G
+    var oldNote = String(existing[i][5] || '').trim(); // Kolom G dalam rentang B:G
+    if (oldPo.toLowerCase() === noPo.toLowerCase() &amp;&amp; oldTime instanceof Date &amp;&amp;
+        Math.abs(oldTime.getTime() - waktuLapor.getTime()) &lt; 60000 &amp;&amp; oldNote === keterangan) {
+      return jsonRes({status:'ok', message:'Log lokasi sudah tersimpan sebelumnya di baris ' + (i + 6) + '.', row:i + 6, duplicate:true});
     }
+  }
+
+  var targetRow = -1;
+  for (var j = 0; j &lt; existing.length; j++) {
+    if (String(existing[j][0] || '').trim() === '') { targetRow = j + 6; break; }
   }
   if (targetRow === -1) throw new Error('Kapasitas log lokasi (6-250) sudah penuh.');
 
+  // Kolom B=No. PO, D=Waktu Lapor, G=Keterangan. Kolom formula lain tidak ditimpa.
   sheet.getRange(targetRow, 2).setValue(noPo);
-  sheet.getRange(targetRow, 4).setValue(parseDt(data.waktu_lapor));
-  sheet.getRange(targetRow, 7).setValue(data.keterangan || '');
-
+  sheet.getRange(targetRow, 4).setValue(waktuLapor).setNumberFormat('dd/MM/yyyy HH:mm');
+  sheet.getRange(targetRow, 7).setValue(keterangan);
   SpreadsheetApp.flush();
-  var st = sheet.getRange(targetRow, 6).getDisplayValue();
-  var res = readAllData(ss);
-  res.message = 'Log lokasi PO ' + noPo + ' tersimpan di baris ' + targetRow + ' (' + st + ').';
-  return jsonRes(res);
+
+  // Verifikasi langsung pada baris yang ditulis sebelum menyatakan berhasil.
+  var saved = sheet.getRange(targetRow, 2, 1, 6).getValues()[0];
+  var savedPo = String(saved[0] || '').trim();
+  var savedTime = saved[2];
+  var savedNote = String(saved[5] || '').trim();
+  if (savedPo.toLowerCase() !== noPo.toLowerCase() || !(savedTime instanceof Date) ||
+      Math.abs(savedTime.getTime() - waktuLapor.getTime()) &gt;= 60000 || savedNote !== keterangan) {
+    throw new Error('Verifikasi penulisan log lokasi gagal pada baris ' + targetRow + '. Periksa izin edit dan struktur kolom sheet.');
+  }
+
+  return jsonRes({status:'ok', message:'Log lokasi PO ' + noPo + ' tersimpan dan terverifikasi di baris ' + targetRow + '.', row:targetRow});
 }
 
 // =====================================================================
@@ -1861,35 +1884,66 @@ function respond(obj, callback) {
     async function sendToServer(payload) {
       if (!currentWebAppUrl) return { status:'local', message:'Tersimpan lokal (belum terhubung Apps Script)' };
       payload.api_key = currentApiKey || '';
-      await postNoCors(currentWebAppUrl, payload);
-      // no-cors tidak memberikan respons server yang dapat dibaca. Karena itu,
-      // keberhasilan hanya dinyatakan setelah data yang spesifik ditemukan saat read-back.
-      await new Promise(r => setTimeout(r, 1600));
-      const data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
-      if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respons pembacaan ulang tidak valid.');
-
-      const same = (a, b) => normalizeDateStr(a).slice(0, 16) === normalizeDateStr(b).slice(0, 16);
-      let verified = false;
-      if (payload.action === 'new_trip') {
-        const savedTrip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
-        verified = !!savedTrip && !!payload.waktu_berangkat && same(savedTrip.waktu_berangkat, payload.waktu_berangkat);
-      } else if (payload.action === 'update_trip') {
-        const trip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
-        verified = !!trip && (!payload.aktual_bongkar || same(trip.aktual_bongkar, payload.aktual_bongkar)) &&
-          (!payload.aktual_kembali || same(trip.aktual_kembali, payload.aktual_kembali)) &&
-          (!payload.kondisi_kendaraan || safeStr(trip.kondisi_kendaraan) === safeStr(payload.kondisi_kendaraan)) &&
-          (!payload.kendala || safeStr(trip.kendala) === safeStr(payload.kendala));
-      } else if (payload.action === 'log_location') {
-        verified = (data.logs || []).some(l => safeStr(l.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase() &&
-          same(l.waktu_lapor, payload.waktu_lapor) && safeStr(l.keterangan) === safeStr(payload.keterangan));
+      // Log lokasi dikirim melalui JSONP agar respons asli Apps Script terbaca.
+      // Ini menghindari POST no-cors yang menyembunyikan error dari server.
+      if (payload.action === 'log_location') {
+        const writeResult = await jsonpRequest(currentWebAppUrl, payload, 20000);
+        if (!writeResult || writeResult.status !== 'ok') {
+          throw new Error(writeResult?.message || 'Apps Script gagal menyimpan log lokasi.');
+        }
+        const confirmed = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' }, 20000);
+        if (!confirmed || confirmed.status !== 'ok') {
+          throw new Error('Respons simpan diterima, tetapi Google Sheet gagal dibaca ulang. Periksa sheet sebelum mengirim ulang.');
+        }
+        const same = (a, b) => normalizeDateStr(a).slice(0, 16) === normalizeDateStr(b).slice(0, 16);
+        const verified = (confirmed.logs || []).some(l =>
+          safeStr(l.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase() &&
+          same(l.waktu_lapor, payload.waktu_lapor) &&
+          safeStr(l.keterangan) === safeStr(payload.keterangan)
+        );
+        if (!verified) throw new Error('Log belum ditemukan pada pembacaan ulang Google Sheet. Periksa tab Log_Update_Lokasi_6_Jam.');
+        applyServerData(confirmed);
+        renderAll();
+        populateAllDropdowns();
+        return { status: 'ok', message: writeResult.message || 'Log lokasi berhasil disimpan dan diverifikasi.' };
       }
-      if (!verified) throw new Error('Data yang dikirim belum ditemukan pada pembacaan ulang Google Sheet. Periksa Sheet sebelum mencoba kirim ulang agar tidak terjadi data ganda.');
+      await postNoCors(currentWebAppUrl, payload);
+      // no-cors menyembunyikan respons POST. Baca ulang beberapa kali agar
+      // penulisan Apps Script/Google Sheets sempat selesai sebelum dinilai gagal.
+      const same = (a, b) => normalizeDateStr(a).slice(0, 16) === normalizeDateStr(b).slice(0, 16);
+      let data = null;
+      let verified = false;
+      let lastReadError = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        await new Promise(r => setTimeout(r, attempt === 0 ? 900 : 1100));
+        try {
+          data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
+          if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respons pembacaan ulang tidak valid.');
+          if (payload.action === 'new_trip') {
+            const savedTrip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
+            verified = !!savedTrip && !!payload.waktu_berangkat && same(savedTrip.waktu_berangkat, payload.waktu_berangkat);
+          } else if (payload.action === 'update_trip') {
+            const trip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
+            verified = !!trip && (!payload.aktual_bongkar || same(trip.aktual_bongkar, payload.aktual_bongkar)) &&
+              (!payload.aktual_kembali || same(trip.aktual_kembali, payload.aktual_kembali)) &&
+              (!payload.kondisi_kendaraan || safeStr(trip.kondisi_kendaraan) === safeStr(payload.kondisi_kendaraan)) &&
+              (!payload.kendala || safeStr(trip.kendala) === safeStr(payload.kendala));
+          } else if (payload.action === 'log_location') {
+            verified = (data.logs || []).some(l => safeStr(l.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase() &&
+              same(l.waktu_lapor, payload.waktu_lapor) && safeStr(l.keterangan) === safeStr(payload.keterangan));
+          }
+          if (verified) break;
+        } catch (readErr) { lastReadError = readErr; }
+      }
+      if (!data && lastReadError) throw lastReadError;
+      if (!verified) throw new Error('Data belum terverifikasi pada pembacaan ulang Google Sheet. Periksa tab Log_Update_Lokasi_6_Jam sebelum mengirim ulang agar tidak terjadi data ganda.');
 
       applyServerData(data);
       renderAll();
       populateAllDropdowns();
       return { status: 'ok', message: 'Data terverifikasi tersimpan di Google Sheet.' };
     }
+
 
     // =========================================================================
     // 6. TAB SWITCHING & CALCULATIONS
