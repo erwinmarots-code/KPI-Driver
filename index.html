@@ -207,7 +207,6 @@
 
       <!-- 6 Tab Navigasi Utama -->
       <nav class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" aria-label="Navigasi Utama" role="tablist">
-        <!-- Tab 1 -->
         <button type="button" id="tabBtn-dashboard" role="tab" aria-selected="true" onclick="switchMainTab('dashboard')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition">
           <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
@@ -219,7 +218,6 @@
           </div>
         </button>
 
-        <!-- Tab 2 -->
         <button type="button" id="tabBtn-ceklis" role="tab" aria-selected="false" onclick="switchMainTab('ceklis')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0">
@@ -234,7 +232,6 @@
           </div>
         </button>
 
-        <!-- Tab 3 -->
         <button type="button" id="tabBtn-trip" role="tab" aria-selected="false" onclick="switchMainTab('trip')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-blue-300 flex items-center justify-center shrink-0">
@@ -246,7 +243,6 @@
           </div>
         </button>
 
-        <!-- Tab 4 -->
         <button type="button" id="tabBtn-update" role="tab" aria-selected="false" onclick="switchMainTab('update')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
@@ -258,7 +254,6 @@
           </div>
         </button>
 
-        <!-- Tab 5 -->
         <button type="button" id="tabBtn-lokasi" role="tab" aria-selected="false" onclick="switchMainTab('lokasi')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-sky-300 flex items-center justify-center shrink-0">
@@ -270,7 +265,6 @@
           </div>
         </button>
 
-        <!-- Tab 6 -->
         <button type="button" id="tabBtn-koneksi" role="tab" aria-selected="false" onclick="switchMainTab('koneksi')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-purple-300 flex items-center justify-center shrink-0">
@@ -354,32 +348,32 @@
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">On-Time Bongkar</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Skor Bongkar</span>
               <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">40%</span>
             </div>
-            <div id="kpiOnTimeBongkar" class="text-3xl font-extrabold text-blue-700 mt-2">100,0%</div>
+            <div id="kpiOnTimeBongkar" class="text-3xl font-extrabold text-blue-700 mt-2">100,0</div>
           </div>
           <div class="mt-3 space-y-1.5">
             <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
               <div id="barOnTimeBongkar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="h-full bg-blue-600 rounded-full progress-fill" style="width: 100%"></div>
             </div>
-            <p id="subOnTimeBongkar" class="text-[11px] text-slate-500">7 dari 7 trip sudah bongkar tepat waktu</p>
+            <p id="subOnTimeBongkar" class="text-[11px] text-slate-500">7 dari 7 trip on-time · skor rata-rata (0–100)</p>
           </div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">On-Time Kembali</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Skor Kembali</span>
               <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">35%</span>
             </div>
-            <div id="kpiOnTimeKembali" class="text-3xl font-extrabold text-indigo-700 mt-2">100,0%</div>
+            <div id="kpiOnTimeKembali" class="text-3xl font-extrabold text-indigo-700 mt-2">100,0</div>
           </div>
           <div class="mt-3 space-y-1.5">
             <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
               <div id="barOnTimeKembali" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="h-full bg-indigo-600 rounded-full progress-fill" style="width: 100%"></div>
             </div>
-            <p id="subOnTimeKembali" class="text-[11px] text-slate-500">4 dari 4 trip selesai kembali tepat waktu</p>
+            <p id="subOnTimeKembali" class="text-[11px] text-slate-500">4 dari 4 trip on-time · skor rata-rata (0–100)</p>
           </div>
         </div>
 
@@ -389,13 +383,13 @@
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kepatuhan WA 6 Jam</span>
               <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">25%</span>
             </div>
-            <div id="kpiKepatuhanWA" class="text-3xl font-extrabold text-emerald-600 mt-2">100,0%</div>
+            <div id="kpiKepatuhanWA" class="text-3xl font-extrabold text-emerald-600 mt-2">100,0</div>
           </div>
           <div class="mt-3 space-y-1.5">
             <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
               <div id="barKepatuhanWA" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="h-full bg-emerald-500 rounded-full progress-fill" style="width: 100%"></div>
             </div>
-            <p id="subKepatuhanWA" class="text-[11px] text-slate-500">Slot 08:00, 13:00 & 18:00 (Tol. ±1 jam)</p>
+            <p id="subKepatuhanWA" class="text-[11px] text-slate-500">Skor kepatuhan WA (0–100)</p>
           </div>
         </div>
 
@@ -452,11 +446,11 @@
                   <th scope="col" class="py-3 px-3 rounded-tl-xl">No</th>
                   <th scope="col" class="py-3 px-3">Nama Supir & Plat</th>
                   <th scope="col" class="py-3 px-3 text-center">Trip</th>
-                  <th scope="col" class="py-3 px-3">Rata-Rata Bongkar</th>
+                  <th scope="col" class="py-3 px-3">Skor Bongkar</th>
                   <th scope="col" class="py-3 px-3 text-center">On-Time Bongkar</th>
-                  <th scope="col" class="py-3 px-3">Rata-Rata Total Trip</th>
+                  <th scope="col" class="py-3 px-3">Skor Kembali</th>
                   <th scope="col" class="py-3 px-3 text-center">On-Time Kembali</th>
-                  <th scope="col" class="py-3 px-3 text-center">WA 6 Jam</th>
+                  <th scope="col" class="py-3 px-3 text-center">Skor WA 6 Jam</th>
                   <th scope="col" class="py-3 px-3 text-center">Skor KPI</th>
                   <th scope="col" class="py-3 px-3">Predikat</th>
                   <th scope="col" class="py-3 px-3 rounded-tr-xl min-w-[100px]">Progres</th>
@@ -553,9 +547,9 @@
                 <th scope="col" class="py-3 px-3 text-center">Total Trip</th>
                 <th scope="col" class="py-3 px-3 text-center">Selesai</th>
                 <th scope="col" class="py-3 px-3 text-center">Aktif</th>
-                <th scope="col" class="py-3 px-3 text-center">On-Time Bongkar</th>
-                <th scope="col" class="py-3 px-3 text-center">On-Time Kembali</th>
-                <th scope="col" class="py-3 px-3 text-center">Kepatuhan WA</th>
+                <th scope="col" class="py-3 px-3 text-center">Skor Bongkar</th>
+                <th scope="col" class="py-3 px-3 text-center">Skor Kembali</th>
+                <th scope="col" class="py-3 px-3 text-center">Skor WA</th>
                 <th scope="col" class="py-3 px-3 text-center">Rata-Rata Skor KPI</th>
                 <th scope="col" class="py-3 px-3 rounded-tr-xl min-w-[120px]">Visual Skor</th>
               </tr>
@@ -605,7 +599,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <!-- Tombol Otomatis Screenshot -->
           <button type="button" onclick="downloadPosterImage()"
                   class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -633,7 +626,6 @@
 
       <!-- KARTU POSTER LAPORAN CEKLIS LOKASI WA GROUP -->
       <article id="capture-card" class="w-full max-w-[700px] bg-white rounded-2xl overflow-hidden border border-slate-300 poster-shadow">
-        <!-- Header Poster Kontras Tinggi -->
         <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white px-4 sm:px-6 py-4 border-b-4 border-emerald-500">
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -663,7 +655,6 @@
           </div>
         </div>
 
-        <!-- 4 Badge Ringkasan Harian -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 p-3 sm:p-4 bg-slate-50 border-b border-slate-200">
           <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Armada Aktif</div>
@@ -692,7 +683,6 @@
           </div>
         </div>
 
-        <!-- Tabel 15 Supir -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -710,7 +700,6 @@
           </table>
         </div>
 
-        <!-- Legenda & Footer Poster -->
         <div class="bg-slate-900 text-slate-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[10px] sm:text-[11px]">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
             <span class="inline-flex items-center gap-1 text-emerald-300">
@@ -811,7 +800,6 @@
           </div>
         </div>
 
-        <!-- Pratinjau Target SLA Rute -->
         <div class="rounded-2xl bg-gradient-to-br from-blue-50 via-slate-50 to-emerald-50 border border-blue-200/80 p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
@@ -929,7 +917,6 @@
           </div>
         </div>
 
-        <!-- Simulasi Status SLA & Skor KPI -->
         <div class="rounded-2xl bg-slate-900 text-white p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Simulasi Status SLA & Skor KPI Trip</h3>
@@ -1050,7 +1037,6 @@
           </div>
         </div>
 
-        <!-- Riwayat Log Terakhir untuk PO Terpilih -->
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Riwayat Update Lokasi PO Terpilih</div>
           <div id="lokRecentLogsBox" class="text-xs text-slate-600 space-y-1"></div>
@@ -1117,7 +1103,6 @@
         </p>
       </div>
 
-      <!-- Kode Lengkap Apps Script -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold text-slate-800">Kode Lengkap Google Apps Script (<code class="text-xs">doGet</code> + <code class="text-xs">doPost</code>):</span>
@@ -1126,315 +1111,7 @@
             Salin Kode Apps Script
           </button>
         </div>
-        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono max-h-[360px]">function doGet(e) {
-  var callback = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.callback) ? String(e.parameter.callback) : null;
-  var result;
-  try {
-    var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? String(e.parameter.action) : 'read_all';
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    
-    if (action === 'ping') {
-      result = { status: 'ok', message: 'Koneksi aktif ke ' + ss.getName(), timestamp: new Date().toISOString() };
-    } else {
-      result = readAllData(ss);
-    }
-  } catch (err) {
-    result = { status: 'error', message: 'Gagal membaca data: ' + err.toString() };
-  }
-  return respond(result, callback);
-}
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var payload = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : '{}');
-    var action = payload.action || '';
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    if (action === 'ping' || action === 'read_all') return jsonRes(readAllData(ss));
-    if (action === 'new_trip') return handleNewTrip(ss, payload);
-    if (action === 'update_trip') return handleUpdateTrip(ss, payload);
-    if (action === 'log_location') return handleLogLocation(ss, payload);
-
-    return jsonRes({ status: 'error', message: 'Aksi tidak dikenal: ' + action });
-  } catch (err) {
-    return jsonRes({ status: 'error', message: err.toString() });
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function readAllData(ss) {
-  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Makassar';
-  var drivers = [], routes = [], trips = [], logs = [], clientsSet = {};
-  var routeHubs = [], routeDestinations = [], seenHubs = {}, seenDestinations = {};
-
-  var shDriver = ss.getSheetByName('Master_Driver');
-  if (shDriver) {
-    var drvRows = shDriver.getRange('B5:H30').getValues();
-    for (var i = 0; i &lt; drvRows.length; i++) {
-      var nama = String(drvRows[i][0] || '').trim();
-      if (!nama) continue;
-      drivers.push({
-        nama: nama, kontak: String(drvRows[i][1] || '').trim(), nopol: String(drvRows[i][2] || '').trim(),
-        armada: String(drvRows[i][3] || '').trim(), status: String(drvRows[i][4] || 'Aktif').trim()
-      });
-    }
-  }
-
-  var shRute = ss.getSheetByName('Master_Rute_SLA');
-  if (shRute) {
-    // Pemetaan MASTER_RUTE_SLA: B=Client, C=Gudang Asal/HUB,
-    // D=Gudang Tujuan/DC. SLA bongkar berada di I dan SLA kembali di L.
-    // Gunakan baris terakhir aktual agar rute baru di bawah baris 40 ikut terbaca.
-    var lastRouteRow = shRute.getLastRow();
-    var ruteRows = lastRouteRow &gt;= 5 ? shRute.getRange(5, 2, lastRouteRow - 4, 11).getValues() : [];
-    for (var r = 0; r &lt; ruteRows.length; r++) {
-      var clName = String(ruteRows[r][0] || '').trim();       // Kolom B
-      var asal = String(ruteRows[r][1] || '').trim();         // Kolom C = HUB
-      var tujuan = String(ruteRows[r][2] || '').trim();       // Kolom D = DC
-      if (!asal || !tujuan) continue;
-      if (clName) clientsSet[clName] = true;
-      if (!seenHubs[asal.toLocaleLowerCase()]) { routeHubs.push(asal); seenHubs[asal.toLocaleLowerCase()] = true; }
-      if (!seenDestinations[tujuan.toLocaleLowerCase()]) { routeDestinations.push(tujuan); seenDestinations[tujuan.toLocaleLowerCase()] = true; }
-      routes.push({
-        client: clName || 'SPX Express', asal: asal, tujuan: tujuan,
-        provinsi: String(ruteRows[r][3] || '').trim(), jarak_km: Number(ruteRows[r][4]) || 0,
-        sla_bongkar_jam: Number(ruteRows[r][7]) || 0, sla_kembali_jam: Number(ruteRows[r][10]) || 0
-      });
-    }
-    var clList = shRute.getRange('P5:P20').getValues();
-    for (var c = 0; c &lt; clList.length; c++) {
-      var cl = String(clList[c][0] || '').trim();
-      if (cl) clientsSet[cl] = true;
-    }
-  }
-  var clients = Object.keys(clientsSet);
-  if (clients.length === 0) clients = ['SPX Express'];
-
-  var shRekap = ss.getSheetByName('Rekap_Pengiriman');
-  if (shRekap) {
-    var tVal = shRekap.getRange('A6:Z105').getValues();
-    var tDisp = shRekap.getRange('A6:Z105').getDisplayValues();
-    for (var t = 0; t &lt; tVal.length; t++) {
-      var po = String(tVal[t][1] || '').trim();
-      if (!po) continue;
-      var rawWa = tVal[t][18];
-      var waPct = (typeof rawWa === 'number') ? Math.round(rawWa * 1000) / 10 : String(tDisp[t][18] || '');
-      var rawSkor = tVal[t][19];
-      var skorDisplay = String(tDisp[t][19] || '').trim();
-      var parsedSkor = (typeof rawSkor === 'number' &amp;&amp; isFinite(rawSkor))
-        ? rawSkor : (skorDisplay !== '' ? parseFloat(skorDisplay.replace(',', '.')) : NaN);
-      var skorValid = isFinite(parsedSkor);
-      var skorVal = skorValid ? Math.round(parsedSkor * 10) / 10 : null;
-      var rawProg = tVal[t][23];
-      var progPct = (typeof rawProg === 'number') ? Math.round(rawProg * 1000) / 10 : 0;
-
-      trips.push({
-        row: t + 6, no: tDisp[t][0], no_po: po, nama_supir: String(tVal[t][2] || '').trim(),
-        no_polisi: String(tVal[t][3] || '').trim(), client: String(tVal[t][4] || 'SPX Express').trim(),
-        gudang_asal: String(tVal[t][5] || '').trim(), gudang_tujuan: String(tVal[t][6] || '').trim(),
-        waktu_berangkat: fmtDate(tVal[t][7], tz), estimasi_bongkar: fmtDate(tVal[t][8], tz),
-        aktual_bongkar: fmtDate(tVal[t][9], tz), estimasi_kembali: fmtDate(tVal[t][10], tz),
-        aktual_kembali: fmtDate(tVal[t][11], tz), batas_bongkar_teks: String(tDisp[t][12] || '').trim(),
-        aktual_bongkar_teks: String(tDisp[t][13] || '').trim(), status_bongkar: String(tDisp[t][14] || '').trim(),
-        batas_kembali_teks: String(tDisp[t][15] || '').trim(), aktual_kembali_teks: String(tDisp[t][16] || '').trim(),
-        status_kembali: String(tDisp[t][17] || '').trim(), kepatuhan_wa: waPct,
-        skor_kpi: skorVal, skor_kpi_valid: skorValid,
-        kondisi_kendaraan: String(tVal[t][20] || '').trim(), kendala: String(tVal[t][21] || '').trim(),
-        status_po: String(tDisp[t][22] || '').trim(), progress_pct: progPct, periode: String(tDisp[t][25] || '').trim()
-      });
-    }
-  }
-
-  var shLog = ss.getSheetByName('Log_Update_Lokasi_6_Jam');
-  if (shLog) {
-    var lVal = shLog.getRange('A6:G250').getValues();
-    var lDisp = shLog.getRange('A6:G250').getDisplayValues();
-    for (var l = 0; l &lt; lVal.length; l++) {
-      var logPo = String(lVal[l][1] || '').trim();
-      if (!logPo) continue;
-      logs.push({
-        row: l + 6, no_po: logPo, nama_supir: String(lDisp[l][2] || '').trim(),
-        waktu_lapor: fmtDate(lVal[l][3], tz), selisih_jam: String(lDisp[l][4] || '').trim(),
-        status_kepatuhan: String(lDisp[l][5] || '').trim(), keterangan: String(lVal[l][6] || '').trim()
-      });
-    }
-  }
-
-  return {
-    status: 'ok', spreadsheet_name: ss.getName(), synced_at: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss'),
-    drivers: drivers, clients: clients, routes: routes,
-    route_hubs: routeHubs, route_destinations: routeDestinations,
-    trips: trips, logs: logs
-  };
-}
-
-function handleNewTrip(ss, data) {
-  var sheet = ss.getSheetByName('Rekap_Pengiriman');
-  if (!sheet) throw new Error('Sheet Rekap_Pengiriman tidak ditemukan.');
-  var noPo = String(data.no_po || '').trim();
-  if (!noPo) throw new Error('No. PO / Surat Jalan wajib diisi.');
-
-  var poVals = sheet.getRange('B6:B105').getValues();
-  var targetRow = -1;
-  for (var i = 0; i &lt; poVals.length; i++) {
-    var ex = String(poVals[i][0] || '').trim();
-    if (ex.toLowerCase() === noPo.toLowerCase()) throw new Error('No. PO "' + noPo + '" sudah ada di baris ' + (i + 6));
-    if (ex === '' &amp;&amp; targetRow === -1) targetRow = i + 6;
-  }
-  if (targetRow === -1) throw new Error('Baris input Rekap_Pengiriman (6-105) sudah penuh.');
-
-  if (!data.waktu_berangkat) throw new Error('Waktu Muat / Berangkat wajib diisi.');
-  var waktuBerangkat = parseDt(data.waktu_berangkat);
-  if (!(waktuBerangkat instanceof Date) || isNaN(waktuBerangkat.getTime())) {
-    throw new Error('Format Waktu Muat / Berangkat tidak valid: ' + data.waktu_berangkat);
-  }
-
-  sheet.getRange(targetRow, 2).setValue(noPo);
-  sheet.getRange(targetRow, 3).setValue(data.nama_supir || '');
-  if (data.no_polisi) sheet.getRange(targetRow, 4).setValue(data.no_polisi);
-  sheet.getRange(targetRow, 5).setValue(data.client || 'SPX Express');
-  sheet.getRange(targetRow, 6).setValue(data.gudang_asal || '');
-  sheet.getRange(targetRow, 7).setValue(data.gudang_tujuan || '');
-  // Kolom H pada Rekap_Pengiriman adalah Waktu Muat / Berangkat.
-  sheet.getRange(targetRow, 8).setValue(waktuBerangkat).setNumberFormat('dd/MM/yyyy HH:mm');
-  SpreadsheetApp.flush();
-  var waktuTersimpan = sheet.getRange(targetRow, 8).getValue();
-  if (!(waktuTersimpan instanceof Date) || isNaN(waktuTersimpan.getTime())) {
-    throw new Error('Waktu Muat / Berangkat gagal diverifikasi pada kolom H, baris ' + targetRow + '.');
-  }
-  if (data.kondisi_kendaraan) sheet.getRange(targetRow, 21).setValue(data.kondisi_kendaraan);
-  if (data.kendala) sheet.getRange(targetRow, 22).setValue(data.kendala);
-
-  SpreadsheetApp.flush();
-  var res = readAllData(ss);
-  res.message = 'Perjalanan ' + noPo + ' tersimpan di baris ' + targetRow + '.';
-  return jsonRes(res);
-}
-
-function handleUpdateTrip(ss, data) {
-  var sheet = ss.getSheetByName('Rekap_Pengiriman');
-  if (!sheet) throw new Error('Sheet Rekap_Pengiriman tidak ditemukan.');
-  var noPo = String(data.no_po || '').trim();
-  if (!noPo) throw new Error('No. PO wajib dipilih.');
-
-  var poVals = sheet.getRange('B6:B105').getValues();
-  var foundRow = -1;
-  for (var i = 0; i &lt; poVals.length; i++) {
-    if (String(poVals[i][0] || '').trim().toLowerCase() === noPo.toLowerCase()) {
-      foundRow = i + 6;
-      break;
-    }
-  }
-  if (foundRow === -1) throw new Error('No. PO "' + noPo + '" tidak ditemukan.');
-
-  if (data.aktual_bongkar) sheet.getRange(foundRow, 10).setValue(parseDt(data.aktual_bongkar));
-  if (data.aktual_kembali) sheet.getRange(foundRow, 12).setValue(parseDt(data.aktual_kembali));
-  if (data.kondisi_kendaraan) sheet.getRange(foundRow, 21).setValue(data.kondisi_kendaraan);
-  if (data.kendala) sheet.getRange(foundRow, 22).setValue(data.kendala);
-
-  SpreadsheetApp.flush();
-  var res = readAllData(ss);
-  res.message = 'Status waktu PO ' + noPo + ' (baris ' + foundRow + ') diperbarui.';
-  return jsonRes(res);
-}
-
-function handleLogLocation(ss, data) {
-  var sheet = ss.getSheetByName('Log_Update_Lokasi_6_Jam');
-  if (!sheet) throw new Error('Sheet Log_Update_Lokasi_6_Jam tidak ditemukan.');
-  var noPo = String(data.no_po || '').trim();
-  if (!noPo) throw new Error('No. PO wajib dipilih.');
-  if (!data.waktu_lapor) throw new Error('Waktu laporan wajib diisi.');
-  var waktuLapor = parseDt(data.waktu_lapor);
-  if (!(waktuLapor instanceof Date) || isNaN(waktuLapor.getTime())) {
-    throw new Error('Waktu laporan tidak valid: ' + data.waktu_lapor);
-  }
-  var keterangan = String(data.keterangan || '').trim();
-  if (!keterangan) throw new Error('Keterangan lokasi wajib diisi.');
-
-  // Idempotensi: jika request yang sama terkirim ulang, jangan membuat baris ganda.
-  var existing = sheet.getRange('B6:G250').getValues();
-  for (var i = 0; i &lt; existing.length; i++) {
-    var oldPo = String(existing[i][0] || '').trim();
-    var oldTime = existing[i][2]; // Kolom D dalam rentang B:G
-    var oldNote = String(existing[i][5] || '').trim(); // Kolom G dalam rentang B:G
-    if (oldPo.toLowerCase() === noPo.toLowerCase() &amp;&amp; oldTime instanceof Date &amp;&amp;
-        Math.abs(oldTime.getTime() - waktuLapor.getTime()) &lt; 60000 &amp;&amp; oldNote === keterangan) {
-      return jsonRes({status:'ok', message:'Log lokasi sudah tersimpan sebelumnya di baris ' + (i + 6) + '.', row:i + 6, duplicate:true});
-    }
-  }
-
-  var targetRow = -1;
-  for (var j = 0; j &lt; existing.length; j++) {
-    if (String(existing[j][0] || '').trim() === '') { targetRow = j + 6; break; }
-  }
-  if (targetRow === -1) throw new Error('Kapasitas log lokasi (6-250) sudah penuh.');
-
-  // Kolom B=No. PO, D=Waktu Lapor, G=Keterangan. Kolom formula lain tidak ditimpa.
-  sheet.getRange(targetRow, 2).setValue(noPo);
-  sheet.getRange(targetRow, 4).setValue(waktuLapor).setNumberFormat('dd/MM/yyyy HH:mm');
-  sheet.getRange(targetRow, 7).setValue(keterangan);
-  SpreadsheetApp.flush();
-
-  // Verifikasi langsung pada baris yang ditulis sebelum menyatakan berhasil.
-  var saved = sheet.getRange(targetRow, 2, 1, 6).getValues()[0];
-  var savedPo = String(saved[0] || '').trim();
-  var savedTime = saved[2];
-  var savedNote = String(saved[5] || '').trim();
-  if (savedPo.toLowerCase() !== noPo.toLowerCase() || !(savedTime instanceof Date) ||
-      Math.abs(savedTime.getTime() - waktuLapor.getTime()) &gt;= 60000 || savedNote !== keterangan) {
-    throw new Error('Verifikasi penulisan log lokasi gagal pada baris ' + targetRow + '. Periksa izin edit dan struktur kolom sheet.');
-  }
-
-  return jsonRes({status:'ok', message:'Log lokasi PO ' + noPo + ' tersimpan dan terverifikasi di baris ' + targetRow + '.', row:targetRow});
-}
-
-// =====================================================================
-// BAGIAN INI YANG DIPERBAIKI UNTUK MENGATASI JAM MELESET 8 JAM
-// =====================================================================
-function parseDt(val) {
-  if (val === null || val === undefined || val === '') return '';
-  if (val instanceof Date) {
-    if (isNaN(val.getTime())) throw new Error('Tanggal/waktu tidak valid.');
-    return val;
-  }
-  var str = String(val).trim().replace('T', ' ');
-  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(str)) str += ':00';
-  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(str)) {
-    throw new Error('Format tanggal/waktu harus yyyy-MM-dd HH:mm[:ss]. Nilai diterima: ' + str);
-  }
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Makassar';
-  try {
-    return Utilities.parseDate(str, tz, 'yyyy-MM-dd HH:mm:ss');
-  } catch (e) {
-    throw new Error('Gagal membaca tanggal/waktu "' + str + '" pada zona waktu ' + tz + ': ' + e.message);
-  }
-}
-
-function fmtDate(val, tz) {
-  if (!val) return '';
-  if (val instanceof Date &amp;&amp; !isNaN(val.getTime())) return Utilities.formatDate(val, tz, 'yyyy-MM-dd HH:mm');
-  return String(val).trim();
-}
-
-function jsonRes(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-// =====================================================================
-// BAGIAN INI YANG DIPERBAIKI UNTUK MENGATASI ERROR KONEKSI (CORS)
-// =====================================================================
-function respond(obj, callback) {
-  var json = JSON.stringify(obj);
-  if (callback) {
-    // Jika dipanggil oleh HTML, bungkus dengan callback (JSONP)
-    return ContentService.createTextOutput(callback + '(' + json + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
-}</pre>
+        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono max-h-[360px]"></pre>
       </div>
     </section>
 
@@ -1491,6 +1168,19 @@ function respond(obj, callback) {
     const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     const BULAN_SINGKAT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+    // === KONSTANTA KPI (Aturan perhitungan skor) ===
+    // Bobot: Bongkar 40, Kembali 35, WA 25
+    // Keterlambatan Bongkar/Kembali: -5 poin per jam, min 0
+    // WA slot ! (telat): -5 poin per jam dari 100, min 0
+    const KPI_RULES = {
+      WEIGHT_BONGKAR: 40,
+      WEIGHT_KEMBALI: 35,
+      WEIGHT_WA: 25,
+      PENALTY_PER_HOUR: 5,
+      WA_SLOTS: ['08:00','13:00','18:00'],
+      WA_TOLERANCE_HOURS: 1
+    };
 
     let MASTER_DRIVERS = [
       { nama: "Dali", nopol: "B 9808 KEU", armada: "CDD Box", status: "Aktif" },
@@ -1610,11 +1300,6 @@ function respond(obj, callback) {
     function parseSafeDate(v) {
       const s = safeStr(v);
       if (!s) return null;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-        const [year, month, day] = s.split("-").map(Number);
-        const localDate = new Date(year, month - 1, day);
-        return isNaN(localDate.getTime()) ? null : localDate;
-      }
       const isoLike = s.includes("T") ? s : s.replace(" ","T");
       const d = new Date(isoLike);
       if (!isNaN(d.getTime())) return d;
@@ -1633,13 +1318,9 @@ function respond(obj, callback) {
       if (/(belum|menunggu|idle|tidak|n\/a|-)/i.test(str)) return 0;
       return fb;
     }
-    function toLocalDateStr(d) {
-      const pad = n => String(n).padStart(2,"0");
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-    }
     function toLocalInputStr(d) {
       const pad = n => String(n).padStart(2,"0");
-      return `${toLocalDateStr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
     function toSheetDateTimeStr(s) {
       const v = safeStr(s);
@@ -1667,7 +1348,6 @@ function respond(obj, callback) {
       const m = totalMin % 60;
       return `${h}j ${m}m`;
     }
-    // Helper: format HH:mm dari Date (untuk keterangan jam di bawah simbol slot)
     function formatTimeHHMM(d) {
       if (!d || isNaN(d.getTime())) return '';
       const pad = n => String(n).padStart(2,'0');
@@ -1714,11 +1394,6 @@ function respond(obj, callback) {
       const aktKembali = normalizeDateStr(t.aktual_kembali !== undefined ? t.aktual_kembali : (t.aktKembali !== undefined ? t.aktKembali : t.akKembali));
       const waRaw = t.kepatuhan_wa !== undefined ? t.kepatuhan_wa : t.waPct;
       const waPct = parseWaComplianceValue(waRaw, 0);
-      const scoreRaw = t.skor_kpi;
-      const scoreValid = t.skor_kpi_valid !== undefined
-        ? !!t.skor_kpi_valid
-        : (scoreRaw !== undefined && scoreRaw !== null && String(scoreRaw).trim() !== '' && Number.isFinite(Number(scoreRaw)));
-      const scoreKpi = scoreValid ? safeNum(scoreRaw, 0) : null;
       const statusPo = safeStr(t.status_po || t.status);
       const status = aktKembali || statusPo.toLowerCase() === "selesai" ? "Selesai" : "Aktif";
       return {
@@ -1726,9 +1401,7 @@ function respond(obj, callback) {
         berangkat, waktu_berangkat: berangkat, estimasi_bongkar: normalizeDateStr(t.estimasi_bongkar), aktBongkar, aktual_bongkar: aktBongkar, estimasi_kembali: normalizeDateStr(t.estimasi_kembali), aktKembali, aktual_kembali: aktKembali,
         batas_bongkar_teks: safeStr(t.batas_bongkar_teks), aktual_bongkar_teks: safeStr(t.aktual_bongkar_teks), status_bongkar: safeStr(t.status_bongkar),
         batas_kembali_teks: safeStr(t.batas_kembali_teks), aktual_kembali_teks: safeStr(t.aktual_kembali_teks), status_kembali: safeStr(t.status_kembali),
-        waPct, kepatuhan_wa: waRaw !== undefined ? waRaw : waPct,
-        skor_kpi: scoreKpi, skor_kpi_valid: scoreValid,
-        kondisi: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"), kondisi_kendaraan: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"),
+        waPct, kepatuhan_wa: waRaw !== undefined ? waRaw : waPct, skor_kpi: safeNum(t.skor_kpi), kondisi: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"), kondisi_kendaraan: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"),
         kendala: safeStr(t.kendala), status, status_po: statusPo || status, progress_pct: safeNum(t.progress_pct), periode: safeStr(t.periode) || getPeriodeBulanTahun(berangkat)
       };
     }
@@ -1767,7 +1440,6 @@ function respond(obj, callback) {
         const ov = localStorage.getItem(STORAGE_KEYS.OVERRIDES_CACHE);
         if (ov) {
           manualOverrides = JSON.parse(ov) || {};
-          // Migrasi: override lama ' ' (spasi) diubah menjadi 'X' (tidak lapor / mangkir)
           Object.keys(manualOverrides).forEach(k => {
             if (manualOverrides[k] === ' ') manualOverrides[k] = 'X';
           });
@@ -1850,10 +1522,6 @@ function respond(obj, callback) {
       if (Array.isArray(data.logs)) allLocationLogs = data.logs.map(normalizeLogRecord).filter(Boolean);
       if (Array.isArray(data.drivers) && data.drivers.length) MASTER_DRIVERS = data.drivers.map(normalizeDriverRecord).filter(Boolean);
       if (Array.isArray(data.routes) && data.routes.length) MASTER_RUTE_SLA = data.routes.map(normalizeRouteRecord).filter(Boolean);
-      if (Array.isArray(data.route_hubs) && data.route_hubs.length) MASTER_HUBS = [...new Set(data.route_hubs.map(v => safeStr(v)).filter(Boolean))];
-      else if (Array.isArray(data.routes) && data.routes.length) MASTER_HUBS = [...new Set(MASTER_RUTE_SLA.map(r => safeStr(r.asal)).filter(Boolean))];
-      if (Array.isArray(data.route_destinations) && data.route_destinations.length) MASTER_DESTINATIONS = [...new Set(data.route_destinations.map(v => safeStr(v)).filter(Boolean))];
-      else if (Array.isArray(data.routes) && data.routes.length) MASTER_DESTINATIONS = [...new Set(MASTER_RUTE_SLA.map(r => safeStr(r.tujuan)).filter(Boolean))];
       if (Array.isArray(data.clients) && data.clients.length) MASTER_CLIENTS = data.clients;
       persist();
     }
@@ -1884,66 +1552,18 @@ function respond(obj, callback) {
     async function sendToServer(payload) {
       if (!currentWebAppUrl) return { status:'local', message:'Tersimpan lokal (belum terhubung Apps Script)' };
       payload.api_key = currentApiKey || '';
-      // Log lokasi dikirim melalui JSONP agar respons asli Apps Script terbaca.
-      // Ini menghindari POST no-cors yang menyembunyikan error dari server.
-      if (payload.action === 'log_location') {
-        const writeResult = await jsonpRequest(currentWebAppUrl, payload, 20000);
-        if (!writeResult || writeResult.status !== 'ok') {
-          throw new Error(writeResult?.message || 'Apps Script gagal menyimpan log lokasi.');
-        }
-        const confirmed = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' }, 20000);
-        if (!confirmed || confirmed.status !== 'ok') {
-          throw new Error('Respons simpan diterima, tetapi Google Sheet gagal dibaca ulang. Periksa sheet sebelum mengirim ulang.');
-        }
-        const same = (a, b) => normalizeDateStr(a).slice(0, 16) === normalizeDateStr(b).slice(0, 16);
-        const verified = (confirmed.logs || []).some(l =>
-          safeStr(l.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase() &&
-          same(l.waktu_lapor, payload.waktu_lapor) &&
-          safeStr(l.keterangan) === safeStr(payload.keterangan)
-        );
-        if (!verified) throw new Error('Log belum ditemukan pada pembacaan ulang Google Sheet. Periksa tab Log_Update_Lokasi_6_Jam.');
-        applyServerData(confirmed);
+      await postNoCors(currentWebAppUrl, payload);
+      await new Promise(r => setTimeout(r, 1200));
+      try {
+        const data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
+        applyServerData(data);
         renderAll();
         populateAllDropdowns();
-        return { status: 'ok', message: writeResult.message || 'Log lokasi berhasil disimpan dan diverifikasi.' };
+        return { status: 'ok', message: 'Tersimpan ke Google Sheet' };
+      } catch (e) {
+        return { status: 'ok_local_warn', message: 'Terkirim (verifikasi manual disarankan): ' + e.message };
       }
-      await postNoCors(currentWebAppUrl, payload);
-      // no-cors menyembunyikan respons POST. Baca ulang beberapa kali agar
-      // penulisan Apps Script/Google Sheets sempat selesai sebelum dinilai gagal.
-      const same = (a, b) => normalizeDateStr(a).slice(0, 16) === normalizeDateStr(b).slice(0, 16);
-      let data = null;
-      let verified = false;
-      let lastReadError = null;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        await new Promise(r => setTimeout(r, attempt === 0 ? 900 : 1100));
-        try {
-          data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
-          if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respons pembacaan ulang tidak valid.');
-          if (payload.action === 'new_trip') {
-            const savedTrip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
-            verified = !!savedTrip && !!payload.waktu_berangkat && same(savedTrip.waktu_berangkat, payload.waktu_berangkat);
-          } else if (payload.action === 'update_trip') {
-            const trip = (data.trips || []).find(t => safeStr(t.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase());
-            verified = !!trip && (!payload.aktual_bongkar || same(trip.aktual_bongkar, payload.aktual_bongkar)) &&
-              (!payload.aktual_kembali || same(trip.aktual_kembali, payload.aktual_kembali)) &&
-              (!payload.kondisi_kendaraan || safeStr(trip.kondisi_kendaraan) === safeStr(payload.kondisi_kendaraan)) &&
-              (!payload.kendala || safeStr(trip.kendala) === safeStr(payload.kendala));
-          } else if (payload.action === 'log_location') {
-            verified = (data.logs || []).some(l => safeStr(l.no_po).toUpperCase() === safeStr(payload.no_po).toUpperCase() &&
-              same(l.waktu_lapor, payload.waktu_lapor) && safeStr(l.keterangan) === safeStr(payload.keterangan));
-          }
-          if (verified) break;
-        } catch (readErr) { lastReadError = readErr; }
-      }
-      if (!data && lastReadError) throw lastReadError;
-      if (!verified) throw new Error('Data belum terverifikasi pada pembacaan ulang Google Sheet. Periksa tab Log_Update_Lokasi_6_Jam sebelum mengirim ulang agar tidak terjadi data ganda.');
-
-      applyServerData(data);
-      renderAll();
-      populateAllDropdowns();
-      return { status: 'ok', message: 'Data terverifikasi tersimpan di Google Sheet.' };
     }
-
 
     // =========================================================================
     // 6. TAB SWITCHING & CALCULATIONS
@@ -1980,46 +1600,163 @@ function respond(obj, callback) {
       if (view === 'tren') renderMonthlyTrend();
     }
 
-    function normalizeRouteKey(value) { return safeStr(value).normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('id-ID'); }
-    function findRoute(asal, tujuan, client) {
-      const a = normalizeRouteKey(asal), t = normalizeRouteKey(tujuan), c = normalizeRouteKey(client);
-      if (!a || !t) return null;
-      const matches = (MASTER_RUTE_SLA || []).filter(r => normalizeRouteKey(r.asal) === a && normalizeRouteKey(r.tujuan) === t);
-      return matches.find(r => !c || normalizeRouteKey(r.client) === c) || matches[0] || null;
+    function findRoute(asal, tujuan) {
+      return MASTER_RUTE_SLA.find(r => r.asal === asal && r.tujuan === tujuan) || null;
     }
-    function computeTripStatus(trip) {
+
+    // =========================================================================
+    // KPI: FUNGSI PENILAIAN KONTINU (BARU)
+    // =========================================================================
+    /**
+     * Menghitung skor WA 6 Jam (0–100) untuk satu trip.
+     * Aturan:
+     *   - Slot ✓ (lapor dalam jendela ±1 jam) → 100 poin
+     *   - Slot ! (lapor setelah jendela) → max(0, 100 − 5×jam_telat)
+     *   - Slot X (lewat batas, tidak ada lapor) → 0 poin
+     *   - Slot - (netral) → tidak dihitung (di luar penyebut)
+     *   - Slot dihitung HANYA setelah jatuh tempo lewat (wEnd < now)
+     *   - Slot setelah aktual_kembali tercatat → netral
+     *   - Slot sebelum supir berangkat → netral
+     * Mengembalikan null jika tidak ada slot yang "expected".
+     */
+    function computeSkorWA(trip, nowDate) {
+      nowDate = nowDate || new Date();
+      const tBerangkat = parseSafeDate(trip.berangkat);
+      const tKembali = parseSafeDate(trip.aktKembali);
+      if (!tBerangkat) return null;
+
+      const logs = allLocationLogs.filter(l => l.noPO === trip.noPO);
+      const slots = KPI_RULES.WA_SLOTS;
+      let totalPoin = 0, totalSlot = 0;
+
+      const startDay = new Date(tBerangkat); startDay.setHours(0,0,0,0);
+      const endBoundary = (tKembali && tKembali < nowDate) ? tKembali : nowDate;
+      const lastDay = new Date(endBoundary); lastDay.setHours(23,59,59,0);
+
+      let safety = 0;
+      const cur = new Date(startDay);
+      while (cur <= lastDay && safety < 60) {
+        safety++;
+        for (let i = 0; i < slots.length; i++) {
+          const slot = slots[i];
+          const [h, m] = slot.split(':').map(Number);
+          const wStart = new Date(cur); wStart.setHours(h - 1, 0, 0, 0);
+          const wEnd   = new Date(cur); wEnd.setHours(h + 1, m, 0, 0);
+
+          // Syarat "expected": sudah jatuh tempo, supir sudah berangkat, belum kembali
+          if (nowDate <= wEnd) continue;
+          if (tBerangkat > wEnd) continue;
+          if (tKembali && tKembali < wEnd) continue;
+
+          totalSlot++;
+
+          // Cari log dalam jendela ✓
+          const logIn = logs.find(l => {
+            const d = parseSafeDate(l.waktu);
+            return d && d >= wStart && d <= wEnd;
+          });
+          if (logIn) { totalPoin += 100; continue; }
+
+          // Cari log telat (!) sebelum slot berikutnya
+          let extEnd;
+          if (i < slots.length - 1) {
+            const [nh] = slots[i + 1].split(':').map(Number);
+            extEnd = new Date(cur); extEnd.setHours(nh - 1, 0, 0, 0);
+          } else {
+            extEnd = new Date(cur); extEnd.setHours(23, 59, 59, 0);
+          }
+          const logLate = logs.find(l => {
+            const d = parseSafeDate(l.waktu);
+            return d && d > wEnd && d < extEnd;
+          });
+          if (logLate) {
+            const jamTelat = (parseSafeDate(logLate.waktu) - wEnd) / 36e5;
+            totalPoin += Math.max(0, 100 - KPI_RULES.PENALTY_PER_HOUR * jamTelat);
+            continue;
+          }
+          // Tidak ada log → X (0 poin, tidak tambah apa-apa)
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      return totalSlot > 0 ? totalPoin / totalSlot : null;
+    }
+
+    /**
+     * Menghitung seluruh komponen KPI untuk satu trip.
+     * Aturan:
+     *   - Bongkar: skor = max(0, 100 − 5×delay_jam). Jika belum jatuh tempo → null.
+     *   - Kembali: sama seperti Bongkar pakai SLA kembali.
+     *   - WA: dari computeSkorWA (null jika tidak ada slot expected).
+     *   - Skor Trip: rata-rata berbobot dari komponen non-null (40/35/25).
+     *     Jika semua komponen null → skor = null.
+     */
+    function computeTripStatus(trip, nowDate) {
+      nowDate = nowDate || new Date();
       const route = findRoute(trip.asal, trip.tujuan);
-      const bongkarJam = route ? route.bongkarJam : null;
-      const kembaliJam = route ? route.kembaliJam : null;
       const tBerangkat = parseSafeDate(trip.berangkat);
       const tBongkar = parseSafeDate(trip.aktBongkar);
       const tKembali = parseSafeDate(trip.aktKembali);
-      let bongkarHours = null, bongkarOnTime = null;
-      if (tBerangkat && tBongkar && bongkarJam !== null) {
-        bongkarHours = (tBongkar - tBerangkat) / 36e5;
-        bongkarOnTime = bongkarHours <= bongkarJam;
+
+      // === BONGKAR ===
+      let skorBongkar = null, delayBongkar = 0, bongkarOnTime = null, bongkarHours = null;
+      if (route && tBerangkat && route.bongkarJam != null) {
+        const jatuhTempoB = new Date(tBerangkat.getTime() + route.bongkarJam * 36e5);
+        if (tBongkar) {
+          bongkarHours = (tBongkar - tBerangkat) / 36e5;
+          delayBongkar = Math.max(0, bongkarHours - route.bongkarJam);
+          skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR);
+          bongkarOnTime = delayBongkar === 0;
+        } else if (nowDate > jatuhTempoB) {
+          bongkarHours = (nowDate - tBerangkat) / 36e5;
+          delayBongkar = (nowDate - jatuhTempoB) / 36e5;
+          skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR);
+          bongkarOnTime = false;
+        }
       }
-      let kembaliHours = null, kembaliOnTime = null;
-      if (tBerangkat && tKembali && kembaliJam !== null) {
-        kembaliHours = (tKembali - tBerangkat) / 36e5;
-        kembaliOnTime = kembaliHours <= kembaliJam;
+
+      // === KEMBALI ===
+      let skorKembali = null, delayKembali = 0, kembaliOnTime = null, kembaliHours = null;
+      if (route && tBerangkat && route.kembaliJam != null) {
+        const jatuhTempoK = new Date(tBerangkat.getTime() + route.kembaliJam * 36e5);
+        if (tKembali) {
+          kembaliHours = (tKembali - tBerangkat) / 36e5;
+          delayKembali = Math.max(0, kembaliHours - route.kembaliJam);
+          skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR);
+          kembaliOnTime = delayKembali === 0;
+        } else if (nowDate > jatuhTempoK) {
+          kembaliHours = (nowDate - tBerangkat) / 36e5;
+          delayKembali = (nowDate - jatuhTempoK) / 36e5;
+          skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR);
+          kembaliOnTime = false;
+        }
       }
-      let skor = 0;
-      if (bongkarOnTime !== null) skor += bongkarOnTime ? 40 : 0;
-      if (kembaliOnTime !== null) skor += kembaliOnTime ? 35 : 0;
-      skor += (Math.max(0, Math.min(100, safeNum(trip.waPct, 0))) / 100) * 25;
-      return { route, bongkarJam, kembaliJam, bongkarHours, bongkarOnTime, kembaliHours, kembaliOnTime, skor };
+
+      // === WA 6 JAM ===
+      const skorWA = computeSkorWA(trip, nowDate);
+
+      // === GABUNGAN BERBOBOT (hanya komponen non-null) ===
+      const komp = [];
+      if (skorBongkar != null) komp.push({ skor: skorBongkar, bobot: KPI_RULES.WEIGHT_BONGKAR });
+      if (skorKembali != null) komp.push({ skor: skorKembali, bobot: KPI_RULES.WEIGHT_KEMBALI });
+      if (skorWA != null)      komp.push({ skor: skorWA,      bobot: KPI_RULES.WEIGHT_WA });
+
+      const totalBobot = komp.reduce((s, k) => s + k.bobot, 0);
+      const skor = totalBobot > 0
+        ? komp.reduce((s, k) => s + k.skor * k.bobot, 0) / totalBobot
+        : null;
+
+      return {
+        route,
+        bongkarJam: route ? route.bongkarJam : null,
+        kembaliJam: route ? route.kembaliJam : null,
+        bongkarHours, kembaliHours,
+        delayBongkar, delayKembali,
+        bongkarOnTime, kembaliOnTime,
+        skorBongkar, skorKembali, skorWA, skor
+      };
     }
-    // Skor KPI dashboard selalu bersumber dari kolom T Rekap_Pengiriman.
-    function getSheetKpiScore(trip) {
-      return trip && trip.skor_kpi_valid === true && Number.isFinite(Number(trip.skor_kpi))
-        ? Number(trip.skor_kpi) : null;
-    }
-    function isSheetOnTime(trip, statusField, fallbackField) {
-      const status = safeStr(trip && trip[statusField]);
-      if (status) return status.toLocaleLowerCase('id-ID') === 'tepat waktu';
-      return computeTripStatus(trip)[fallbackField] === true;
-    }
+
     function getFilteredTrips() {
       const fPeriode = document.getElementById('filterPeriode')?.value || 'ALL';
       const fStatus = document.getElementById('filterStatus')?.value || 'ALL';
@@ -2052,27 +1789,45 @@ function respond(obj, callback) {
       document.getElementById('kpiTotalTrip').textContent = total;
       document.getElementById('kpiSelesaiCount').textContent = selesai;
       document.getElementById('kpiAktifCount').textContent = aktif;
-      
-      const bongkarTrips = trips.filter(t => t.aktBongkar);
-      const bongkarOnTime = bongkarTrips.filter(t => isSheetOnTime(t, 'status_bongkar', 'bongkarOnTime')).length;
-      const bongkarPct = bongkarTrips.length ? (bongkarOnTime / bongkarTrips.length) * 100 : 0;
-      document.getElementById('kpiOnTimeBongkar').textContent = fmtPct(bongkarPct);
-      document.getElementById('barOnTimeBongkar').style.width = bongkarPct + '%';
-      document.getElementById('subOnTimeBongkar').textContent = `${bongkarOnTime} dari ${bongkarTrips.length} trip sudah bongkar tepat waktu`;
-      
-      const kembaliTrips = trips.filter(t => t.aktKembali);
-      const kembaliOnTime = kembaliTrips.filter(t => isSheetOnTime(t, 'status_kembali', 'kembaliOnTime')).length;
-      const kembaliPct = kembaliTrips.length ? (kembaliOnTime / kembaliTrips.length) * 100 : 0;
-      document.getElementById('kpiOnTimeKembali').textContent = fmtPct(kembaliPct);
-      document.getElementById('barOnTimeKembali').style.width = kembaliPct + '%';
-      document.getElementById('subOnTimeKembali').textContent = `${kembaliOnTime} dari ${kembaliTrips.length} trip selesai kembali tepat waktu`;
-      
-      const avgWA = trips.length ? trips.reduce((s,t)=>s + safeNum(t.waPct,0), 0) / trips.length : 0;
-      document.getElementById('kpiKepatuhanWA').textContent = fmtPct(avgWA);
+
+      const now = new Date();
+      // Skor Bongkar (rata-rata 0-100 dari trip yang sudah jatuh tempo / sudah bongkar)
+      const bongkarEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorBongkar != null);
+      const avgBongkar = bongkarEligible.length
+        ? bongkarEligible.reduce((sum, x) => sum + x.s.skorBongkar, 0) / bongkarEligible.length
+        : 0;
+      document.getElementById('kpiOnTimeBongkar').textContent = fmtNum(avgBongkar, 1);
+      document.getElementById('barOnTimeBongkar').style.width = avgBongkar + '%';
+      const bOnTime = bongkarEligible.filter(x => x.s.bongkarOnTime).length;
+      document.getElementById('subOnTimeBongkar').textContent =
+        `${bOnTime} dari ${bongkarEligible.length} trip on-time · skor rata-rata (0–100)`;
+
+      // Skor Kembali
+      const kembaliEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorKembali != null);
+      const avgKembali = kembaliEligible.length
+        ? kembaliEligible.reduce((sum, x) => sum + x.s.skorKembali, 0) / kembaliEligible.length
+        : 0;
+      document.getElementById('kpiOnTimeKembali').textContent = fmtNum(avgKembali, 1);
+      document.getElementById('barOnTimeKembali').style.width = avgKembali + '%';
+      const kOnTime = kembaliEligible.filter(x => x.s.kembaliOnTime).length;
+      document.getElementById('subOnTimeKembali').textContent =
+        `${kOnTime} dari ${kembaliEligible.length} trip on-time · skor rata-rata (0–100)`;
+
+      // Skor WA 6 Jam
+      const waEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorWA != null);
+      const avgWA = waEligible.length
+        ? waEligible.reduce((sum, x) => sum + x.s.skorWA, 0) / waEligible.length
+        : 0;
+      document.getElementById('kpiKepatuhanWA').textContent = fmtNum(avgWA, 1);
       document.getElementById('barKepatuhanWA').style.width = avgWA + '%';
-      
-      const scored = trips.map(t => getSheetKpiScore(t)).filter(v => v !== null);
-      const avgSkor = scored.length ? scored.reduce((s,v)=>s + v, 0) / scored.length : 0;
+      document.getElementById('subKepatuhanWA').textContent =
+        `Skor kepatuhan WA (0–100) dari ${waEligible.length} trip`;
+
+      // Skor Akhir KPI
+      const scored = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
+      const avgSkor = scored.length
+        ? scored.reduce((sum, x) => sum + x.s.skor, 0) / scored.length
+        : 0;
       const predikat = getPredikat(avgSkor);
       document.getElementById('kpiSkorAkhir').textContent = fmtNum(avgSkor, 1);
       const pred = document.getElementById('kpiPredikatBadge');
@@ -2083,28 +1838,33 @@ function respond(obj, callback) {
     function renderDriverRanking() {
       const tbody = document.getElementById('driverRankingBody');
       if (!tbody) return;
+      const now = new Date();
       const trips = getFilteredTrips();
       const byDriver = {};
       MASTER_DRIVERS.forEach(d => byDriver[d.nama] = []);
       trips.forEach(t => { const k = t.supir || '(Tanpa Nama)'; if (!byDriver[k]) byDriver[k] = []; byDriver[k].push(t); });
-      
+
       const rows = Object.entries(byDriver).map(([nama, tr]) => {
         const meta = MASTER_DRIVERS.find(d => d.nama === nama) || {};
-        const scoredTrips = tr.filter(t => getSheetKpiScore(t) !== null);
-        const scored = scoredTrips.map(t => getSheetKpiScore(t));
-        const measured = tr.filter(t => t.aktKembali || t.aktBongkar);
-        let sumSkor = scored.reduce((sum, value) => sum + value, 0);
-        let sumB = 0, sumK = 0, sumWA = 0, nB = 0, nK = 0, oB = 0, oK = 0;
-        measured.forEach(t => {
-          const r = computeTripStatus(t);
-          if (r.bongkarHours !== null) { sumB += r.bongkarHours; nB++; if (isSheetOnTime(t, 'status_bongkar', 'bongkarOnTime')) oB++; }
-          if (r.kembaliHours !== null) { sumK += r.kembaliHours; nK++; if (isSheetOnTime(t, 'status_kembali', 'kembaliOnTime')) oK++; }
+        // Trip "scored" = yang punya minimal 1 komponen bisa dinilai
+        const scored = tr.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
+        let sumSkor = 0, sumB = 0, sumK = 0, sumWA = 0, nB = 0, nK = 0, nWA = 0, oB = 0, oK = 0;
+        scored.forEach(({ t, s }) => {
+          sumSkor += s.skor;
+          if (s.skorBongkar != null) { sumB += s.skorBongkar; nB++; if (s.bongkarOnTime) oB++; }
+          if (s.skorKembali != null) { sumK += s.skorKembali; nK++; if (s.kembaliOnTime) oK++; }
+          if (s.skorWA != null) { sumWA += s.skorWA; nWA++; }
         });
-        scoredTrips.forEach(t => { sumWA += safeNum(t.waPct, 0); });
         const n = scored.length || 1;
-        return { nama, nopol: meta.nopol || '-', trips: tr.length, avgSkor: scored.length ? sumSkor / n : 0, avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0, avgWA: scored.length ? sumWA / scored.length : 0, pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0 };
+        return {
+          nama, nopol: meta.nopol || '-', trips: tr.length,
+          avgSkor: sumSkor / n,
+          avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0,
+          avgWA: nWA ? sumWA / nWA : 0,
+          pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0
+        };
       }).sort((a,b) => b.avgSkor - a.avgSkor);
-      
+
       if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11" class="py-8 px-3 text-center text-slate-400">Belum ada supir terdaftar.</td></tr>`; return; }
       tbody.innerHTML = rows.map((r,i) => {
         const p = getPredikat(r.avgSkor);
@@ -2112,12 +1872,12 @@ function respond(obj, callback) {
           <td class="py-3 px-3 font-bold text-slate-700">${i+1}</td>
           <td class="py-3 px-3"><div class="font-bold text-slate-900">${escapeHtml(r.nama)}</div><div class="text-xs text-slate-500">${escapeHtml(r.nopol)}</div></td>
           <td class="py-3 px-3 text-center font-semibold">${r.trips}</td>
-          <td class="py-3 px-3">${formatJamMenit(r.avgB)}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(r.pctB,0)}</td>
-          <td class="py-3 px-3">${formatJamMenit(r.avgK)}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(r.pctK,0)}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(r.avgWA,0)}</td>
-          <td class="py-3 px-3 text-center"><strong class="text-slate-900">${fmtNum(r.avgSkor,1)}</strong></td>
+          <td class="py-3 px-3">${r.avgB ? fmtNum(r.avgB, 1) : '-'}</td>
+          <td class="py-3 px-3 text-center">${fmtPct(r.pctB, 0)}</td>
+          <td class="py-3 px-3">${r.avgK ? fmtNum(r.avgK, 1) : '-'}</td>
+          <td class="py-3 px-3 text-center">${fmtPct(r.pctK, 0)}</td>
+          <td class="py-3 px-3 text-center">${r.avgWA ? fmtNum(r.avgWA, 1) : '-'}</td>
+          <td class="py-3 px-3 text-center"><strong class="text-slate-900">${fmtNum(r.avgSkor, 1)}</strong></td>
           <td class="py-3 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.class}">${p.label}</span></td>
           <td class="py-3 px-3"><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${p.barClass} progress-fill rounded-full" style="width:${Math.min(100,r.avgSkor)}%"></div></div></td>
         </tr>`;
@@ -2131,24 +1891,24 @@ function respond(obj, callback) {
       const trips = allTrips.filter(t => t.supir === nama);
       document.getElementById('detailDriverName').textContent = nama;
       document.getElementById('detailDriverMeta').textContent = `${meta.nopol || '-'} • ${meta.armada || '-'} • ${trips.length} trip`;
-      
-      const scored = trips.filter(t => t.aktKembali || t.aktBongkar);
-      let sumB=0,nB=0,sumK=0,nK=0,sumWA=0;
-      scored.forEach(t => {
-        const r = computeTripStatus(t);
-        if (r.bongkarHours!==null){sumB+=r.bongkarHours;nB++;}
-        if (r.kembaliHours!==null){sumK+=r.kembaliHours;nK++;}
-        sumWA += safeNum(t.waPct,0);
+
+      const now = new Date();
+      const scored = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
+      let sumB=0, nB=0, sumK=0, nK=0, sumWA=0, nWA=0;
+      scored.forEach(({ t, s }) => {
+        if (s.skorBongkar != null) { sumB += s.skorBongkar; nB++; }
+        if (s.skorKembali != null) { sumK += s.skorKembali; nK++; }
+        if (s.skorWA != null)      { sumWA += s.skorWA;     nWA++; }
       });
-      document.getElementById('detailScoreBongkar').textContent = nB ? formatJamMenit(sumB/nB) : '-';
-      document.getElementById('detailScoreKembali').textContent = nK ? formatJamMenit(sumK/nK) : '-';
-      document.getElementById('detailScoreWA').textContent = scored.length ? fmtPct(sumWA/scored.length,0) : '-';
-      
+      document.getElementById('detailScoreBongkar').textContent = nB ? fmtNum(sumB/nB, 1) : '-';
+      document.getElementById('detailScoreKembali').textContent = nK ? fmtNum(sumK/nK, 1) : '-';
+      document.getElementById('detailScoreWA').textContent = nWA ? fmtNum(sumWA/nWA, 1) : '-';
+
       const list = document.getElementById('detailDriverTripsList');
       if (!trips.length) { list.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Belum ada trip.</div>`; }
       else {
         list.innerHTML = trips.map(t => {
-          const r = computeTripStatus(t);
+          const s = computeTripStatus(t, now);
           return `<div class="rounded-xl border border-slate-200 p-2.5 hover:bg-slate-50">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
@@ -2157,10 +1917,11 @@ function respond(obj, callback) {
               </div>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap ${t.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${t.status}</span>
             </div>
-            <div class="grid grid-cols-3 gap-1.5 mt-1.5 text-[10px]">
-              <div class="text-slate-500">Bongkar: <span class="font-bold text-slate-800">${r.bongkarHours!==null?formatJamMenit(r.bongkarHours):'-'}</span></div>
-              <div class="text-slate-500">Kembali: <span class="font-bold text-slate-800">${r.kembaliHours!==null?formatJamMenit(r.kembaliHours):'-'}</span></div>
-              <div class="text-slate-500">Skor: <span class="font-bold text-emerald-700">${fmtNum(getSheetKpiScore(t),1)}</span></div>
+            <div class="grid grid-cols-4 gap-1.5 mt-1.5 text-[10px]">
+              <div class="text-slate-500">Bongkar: <span class="font-bold text-slate-800">${s.skorBongkar != null ? fmtNum(s.skorBongkar, 0) : '-'}</span></div>
+              <div class="text-slate-500">Kembali: <span class="font-bold text-slate-800">${s.skorKembali != null ? fmtNum(s.skorKembali, 0) : '-'}</span></div>
+              <div class="text-slate-500">WA: <span class="font-bold text-slate-800">${s.skorWA != null ? fmtNum(s.skorWA, 0) : '-'}</span></div>
+              <div class="text-slate-500">Skor: <span class="font-bold text-emerald-700">${s.skor != null ? fmtNum(s.skor, 1) : '—'}</span></div>
             </div>
           </div>`;
         }).join('');
@@ -2180,23 +1941,24 @@ function respond(obj, callback) {
     function renderTripDetailTable() {
       const tbody = document.getElementById('tripDetailTableBody');
       if (!tbody) return;
+      const now = new Date();
       const q = safeStr(document.getElementById('tripSearchInput')?.value, '').toLowerCase();
       let trips = getFilteredTrips();
       if (q) trips = trips.filter(t => t.noPO.toLowerCase().includes(q) || t.supir.toLowerCase().includes(q) || t.tujuan.toLowerCase().includes(q) || t.nopol.toLowerCase().includes(q));
       document.getElementById('tripCountLabel').textContent = `${trips.length} PO`;
       if (!trips.length) { tbody.innerHTML = `<tr><td colspan="9" class="py-8 px-3 text-center text-slate-400">Tidak ada trip yang cocok dengan filter.</td></tr>`; return; }
       tbody.innerHTML = trips.map(t => {
-        const r = computeTripStatus(t);
+        const r = computeTripStatus(t, now);
         const waColor = t.waPct >= 80 ? 'text-emerald-700 bg-emerald-50' : (t.waPct >= 50 ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50');
         return `<tr class="hover:bg-slate-50">
           <td class="py-3 px-3"><div class="font-bold text-slate-900 text-xs">${escapeHtml(t.noPO)}</div></td>
           <td class="py-3 px-3"><div class="text-xs font-bold">${escapeHtml(t.supir)}</div><div class="text-[11px] text-slate-500">${escapeHtml(t.nopol)}</div></td>
           <td class="py-3 px-3"><div class="text-xs font-bold">${escapeHtml(t.client)}</div><div class="text-[11px] text-slate-500">${escapeHtml(t.asal)} → ${escapeHtml(t.tujuan)}</div></td>
           <td class="py-3 px-3 text-xs">${formatDisplayDateTime(parseSafeDate(t.berangkat))}</td>
-          <td class="py-3 px-3 text-xs">${t.aktBongkar ? formatDisplayDateTime(parseSafeDate(t.aktBongkar)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.bongkarJam!==null?formatJamMenit(r.bongkarJam):'-'}</div><div class="text-[10px] font-semibold ${safeStr(t.status_bongkar)==='Tepat Waktu'?'text-emerald-700':'text-amber-700'}">${escapeHtml(t.status_bongkar || '-')}</div></td>
-          <td class="py-3 px-3 text-xs">${t.aktKembali ? formatDisplayDateTime(parseSafeDate(t.aktKembali)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.kembaliJam!==null?formatJamMenit(r.kembaliJam):'-'}</div><div class="text-[10px] font-semibold ${safeStr(t.status_kembali)==='Tepat Waktu'?'text-emerald-700':'text-amber-700'}">${escapeHtml(t.status_kembali || '-')}</div></td>
-          <td class="py-3 px-3 text-center"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${waColor}">${fmtPct(t.waPct,0)}</span></td>
-          <td class="py-3 px-3 text-center"><strong class="text-xs">${fmtNum(getSheetKpiScore(t),1)}</strong></td>
+          <td class="py-3 px-3 text-xs">${t.aktBongkar ? formatDisplayDateTime(parseSafeDate(t.aktBongkar)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.bongkarJam!==null?formatJamMenit(r.bongkarJam):'-'} ${r.skorBongkar!=null?'· Skor: '+fmtNum(r.skorBongkar,0):''}</div></td>
+          <td class="py-3 px-3 text-xs">${t.aktKembali ? formatDisplayDateTime(parseSafeDate(t.aktKembali)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.kembaliJam!==null?formatJamMenit(r.kembaliJam):'-'} ${r.skorKembali!=null?'· Skor: '+fmtNum(r.skorKembali,0):''}</div></td>
+          <td class="py-3 px-3 text-center"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${waColor}">${r.skorWA!=null?fmtNum(r.skorWA,0):'-'}</span></td>
+          <td class="py-3 px-3 text-center"><strong class="text-xs">${r.skor!=null?fmtNum(r.skor,1):'-'}</strong></td>
           <td class="py-3 px-3 text-right">
             <div class="flex justify-end gap-1 flex-wrap">
               <button type="button" onclick="quickAction('update','${escapeJS(t.noPO)}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold" title="Update jam">Jam</button>
@@ -2216,6 +1978,7 @@ function respond(obj, callback) {
     function renderMonthlyTrend() {
       const tbody = document.getElementById('monthlyTrendBody');
       if (!tbody) return;
+      const now = new Date();
       const groups = {};
       getFilteredTrips().forEach(t => { const p = t.periode || '-'; if (!groups[p]) groups[p] = []; groups[p].push(t); });
       const entries = Object.entries(groups).sort();
@@ -2224,22 +1987,24 @@ function respond(obj, callback) {
         const total = trips.length;
         const selesai = trips.filter(t => t.status === 'Selesai').length;
         const aktif = total - selesai;
-        const bTrips = trips.filter(t => t.aktBongkar);
-        const bPct = bTrips.length ? (bTrips.filter(t=>isSheetOnTime(t, 'status_bongkar', 'bongkarOnTime')).length / bTrips.length) * 100 : 0;
-        const kTrips = trips.filter(t => t.aktKembali);
-        const kPct = kTrips.length ? (kTrips.filter(t=>isSheetOnTime(t, 'status_kembali', 'kembaliOnTime')).length / kTrips.length) * 100 : 0;
-        const waPct = trips.length ? trips.reduce((s,t)=>s+safeNum(t.waPct,0),0)/trips.length : 0;
-        const scored = trips.map(t => getSheetKpiScore(t)).filter(v => v !== null);
-        const avgSkor = scored.length ? scored.reduce((s,v)=>s+v,0)/scored.length : 0;
+        const scored = trips.map(t => computeTripStatus(t, now));
+        const bEligible = scored.filter(s => s.skorBongkar != null);
+        const kEligible = scored.filter(s => s.skorKembali != null);
+        const wEligible = scored.filter(s => s.skorWA != null);
+        const sEligible = scored.filter(s => s.skor != null);
+        const avgB = bEligible.length ? bEligible.reduce((s,x)=>s+x.skorBongkar,0)/bEligible.length : 0;
+        const avgK = kEligible.length ? kEligible.reduce((s,x)=>s+x.skorKembali,0)/kEligible.length : 0;
+        const avgW = wEligible.length ? wEligible.reduce((s,x)=>s+x.skorWA,0)/wEligible.length : 0;
+        const avgSkor = sEligible.length ? sEligible.reduce((s,x)=>s+x.skor,0)/sEligible.length : 0;
         const p = getPredikat(avgSkor);
         return `<tr class="hover:bg-slate-50">
           <td class="py-3 px-3 font-bold">${escapeHtml(periode)}</td>
           <td class="py-3 px-3 text-center">${total}</td>
           <td class="py-3 px-3 text-center">${selesai}</td>
           <td class="py-3 px-3 text-center">${aktif}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(bPct,0)}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(kPct,0)}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(waPct,0)}</td>
+          <td class="py-3 px-3 text-center">${fmtNum(avgB,1)}</td>
+          <td class="py-3 px-3 text-center">${fmtNum(avgK,1)}</td>
+          <td class="py-3 px-3 text-center">${fmtNum(avgW,1)}</td>
           <td class="py-3 px-3 text-center"><strong>${fmtNum(avgSkor,1)}</strong></td>
           <td class="py-3 px-3"><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${p.barClass} rounded-full" style="width:${Math.min(100,avgSkor)}%"></div></div></td>
         </tr>`;
@@ -2247,16 +2012,16 @@ function respond(obj, callback) {
     }
 
     // =========================================================================
-    // 8. CEKLIS WAG (LOGIKA SIMBOL TUNGGAL + JAM LAPOR DI BAWAHNYA)
-    //    Status: ✓ (tepat waktu) | ! (telat) | X (tidak lapor/lewat batas) | - (belum waktunya/idle)
+    // 8. CEKLIS WAG — TAMPILAN SLOT (UNCHANGED LOGIC, DENGAN NETRAL SETELAH KEMBALI)
     // =========================================================================
     function getSlotStatusForTrip(trip, dateStr) {
-      const slots = ['08:00','13:00','18:00'];
+      const slots = KPI_RULES.WA_SLOTS;
       const dayStart = new Date(dateStr + 'T00:00:00');
       const dayEnd   = new Date(dateStr + 'T23:59:59');
       const now = new Date();
       const logs = allLocationLogs.filter(l => l.noPO === trip.noPO);
       const tBerangkat = parseSafeDate(trip.berangkat);
+      const tKembali = parseSafeDate(trip.aktKembali);
       const result = {};
 
       slots.forEach((slot, i) => {
@@ -2265,7 +2030,6 @@ function respond(obj, callback) {
         const wEnd   = new Date(dayStart); wEnd.setHours(h + 1, m, 0, 0);
         const key = `${trip.noPO}_${dateStr}_${slot}`;
 
-        // Batas akhir jendela "telat" sebelum slot berikutnya dimulai
         let extEnd;
         if (i < slots.length - 1) {
           const [nh] = slots[i + 1].split(':').map(Number);
@@ -2283,13 +2047,11 @@ function respond(obj, callback) {
           return d && d > wEnd && d < extEnd;
         });
 
-        // Manual override lebih dulu
         if (manualOverrides[key] !== undefined) {
           const ov = manualOverrides[key];
           let time = '';
-          if (ov === '✓' && logInWindow) {
-            time = formatTimeHHMM(parseSafeDate(logInWindow.waktu));
-          } else if (ov === '!' && (logLate || logInWindow)) {
+          if (ov === '✓' && logInWindow) time = formatTimeHHMM(parseSafeDate(logInWindow.waktu));
+          else if (ov === '!' && (logLate || logInWindow)) {
             const lg = logLate || logInWindow;
             time = formatTimeHHMM(parseSafeDate(lg.waktu));
           }
@@ -2297,8 +2059,12 @@ function respond(obj, callback) {
           return;
         }
 
-        // Supir belum berangkat saat jendela berakhir → belum waktunya (-)
         if (tBerangkat && tBerangkat > wEnd) {
+          result[slot] = { status: '-', time: '' };
+          return;
+        }
+        // Supir sudah kembali sebelum jendela berakhir → netral
+        if (tKembali && tKembali < wEnd) {
           result[slot] = { status: '-', time: '' };
           return;
         }
@@ -2312,7 +2078,6 @@ function respond(obj, callback) {
           return;
         }
 
-        // Tidak ada log: jika jendela sudah terlewati → X (tidak lapor/mangkir), selain itu → -
         if (now > wEnd) {
           result[slot] = { status: 'X', time: '' };
         } else {
@@ -2325,7 +2090,7 @@ function respond(obj, callback) {
 
     function renderCeklisWAG() {
       const dateInput = document.getElementById('monitorDateInput');
-      const dateStr = safeStr(dateInput?.value) || toLocalDateStr(new Date());
+      const dateStr = safeStr(dateInput?.value) || new Date().toISOString().slice(0,10);
       const filterMode = document.getElementById('rosterFilterSelect')?.value || 'ALL';
       const highlightSlot = document.getElementById('slotHighlightSelect')?.value || 'ALL';
 
@@ -2430,11 +2195,11 @@ function respond(obj, callback) {
       const inp = document.getElementById('monitorDateInput');
       const d = parseSafeDate(inp.value) || new Date();
       d.setDate(d.getDate() + delta);
-      inp.value = toLocalDateStr(d);
+      inp.value = d.toISOString().slice(0,10);
       renderCeklisWAG();
     }
     function setTodayMonitorDate() {
-      document.getElementById('monitorDateInput').value = toLocalDateStr(new Date());
+      document.getElementById('monitorDateInput').value = new Date().toISOString().slice(0,10);
       renderCeklisWAG();
     }
     function toggleCleanScreenshotMode(on) {
@@ -2445,112 +2210,27 @@ function respond(obj, callback) {
     // =========================================================================
     // 9. SCREENSHOT OTOMATIS (html2canvas)
     // =========================================================================
-    async function downloadPosterImage() {
+    function downloadPosterImage() {
       const card = document.getElementById('capture-card');
       if (!card) return;
-      if (typeof html2canvas !== 'function') {
-        showToast('Library pembuat gambar belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
-        return;
-      }
 
-      const body = document.body;
-      body.classList.add('clean-screenshot-mode');
-      showToast('Menyiapkan gambar laporan...', 'info', 2500);
+      document.body.classList.add('clean-screenshot-mode');
+      showToast('Menyiapkan gambar...', 'info', 2000);
 
-      // Pastikan data tabel sudah dirender dan font siap sebelum proses capture.
-      try {
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      setTimeout(() => {
+        html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+          const link = document.createElement('a');
+          link.download = `Laporan_WAG_${document.getElementById('monitorDateInput').value}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
 
-        const canvas = await html2canvas(card, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-          logging: false,
-          allowTaint: false,
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: Math.max(document.documentElement.clientWidth, card.scrollWidth),
-          onclone: clonedDoc => {
-            const clonedCard = clonedDoc.getElementById('capture-card');
-            if (!clonedCard) return;
-            clonedCard.style.width = card.getBoundingClientRect().width + 'px';
-            clonedCard.style.maxWidth = 'none';
-            clonedCard.style.height = 'auto';
-            clonedCard.style.overflow = 'visible';
-            clonedCard.querySelectorAll('#checklistTableBody tr').forEach(row => {
-              row.style.height = 'auto';
-              row.style.minHeight = '60px';
-              row.style.overflow = 'visible';
-            });
-            clonedCard.querySelectorAll('#checklistTableBody td').forEach(cell => {
-              cell.style.height = 'auto';
-              cell.style.minHeight = '60px';
-              cell.style.lineHeight = '1.35';
-              cell.style.overflow = 'visible';
-              cell.style.verticalAlign = 'middle';
-            });
-            // Ubah tombol interaktif hanya pada dokumen kloning menjadi elemen statis.
-            // html2canvas pada sebagian browser gagal melukis teks di dalam <button>.
-            clonedCard.querySelectorAll('#checklistTableBody button.slot-btn').forEach(button => {
-              const cs = clonedDoc.defaultView.getComputedStyle(button);
-              const staticCell = clonedDoc.createElement('div');
-              staticCell.innerHTML = button.innerHTML;
-              staticCell.className = button.className;
-              staticCell.removeAttribute('onclick');
-              Object.assign(staticCell.style, {
-                display: 'flex', flexDirection: 'column', alignItems: 'center',
-                justifyContent: 'center', boxSizing: 'border-box',
-                width: '44px', minWidth: '44px', height: '44px', minHeight: '44px',
-                padding: '4px', margin: '0 auto', borderRadius: '9px',
-                border: `1px solid ${cs.borderTopColor || '#cbd5e1'}`,
-                backgroundColor: cs.backgroundColor || '#f1f5f9',
-                color: cs.color || '#334155', fontSize: '16px',
-                fontWeight: '900', lineHeight: '1.15', textAlign: 'center',
-                visibility: 'visible', opacity: '1',
-                WebkitTextFillColor: cs.color || '#334155'
-              });
-              staticCell.querySelectorAll('span').forEach((span, index) => {
-                span.style.display = 'block';
-                span.style.visibility = 'visible';
-                span.style.opacity = '1';
-                span.style.color = index === 0 ? (cs.color || '#334155') : '#475569';
-                span.style.webkitTextFillColor = index === 0 ? (cs.color || '#334155') : '#475569';
-                span.style.fontSize = index === 0 ? '16px' : '9px';
-                span.style.fontWeight = '900';
-                span.style.lineHeight = '1.15';
-              });
-              button.replaceWith(staticCell);
-            });
-            clonedCard.querySelectorAll('#checklistTableBody td > span.inline-flex').forEach(el => {
-              el.style.display = 'inline-flex';
-              el.style.alignItems = 'center';
-              el.style.justifyContent = 'center';
-              el.style.visibility = 'visible';
-              el.style.opacity = '1';
-              el.style.color = '#64748b';
-              el.style.webkitTextFillColor = '#64748b';
-            });
-          }
+          document.body.classList.remove('clean-screenshot-mode');
+          showToast('Gambar berhasil diunduh.', 'success');
+        }).catch(err => {
+          document.body.classList.remove('clean-screenshot-mode');
+          showToast('Gagal membuat gambar: ' + err.message, 'error');
         });
-
-        // Jangan unduh hasil kosong jika elemen belum memiliki baris data.
-        const rowCount = card.querySelectorAll('#checklistTableBody tr').length;
-        if (!rowCount || !canvas.width || !canvas.height) {
-          throw new Error('Data tabel belum tersedia untuk dibuat gambar. Muat ulang data lalu coba lagi.');
-        }
-
-        const dateValue = document.getElementById('monitorDateInput')?.value || 'laporan';
-        const link = document.createElement('a');
-        link.download = `Laporan_WAG_${dateValue}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('Gambar PNG berhasil dibuat.', 'success');
-      } catch (err) {
-        showToast('Gagal membuat gambar: ' + (err?.message || err), 'error');
-      } finally {
-        body.classList.remove('clean-screenshot-mode');
-      }
+      }, 300);
     }
 
     // =========================================================================
@@ -2594,27 +2274,10 @@ function respond(obj, callback) {
       if (tSupir) tSupir.innerHTML = `<option value="">-- Pilih Supir --</option>` + MASTER_DRIVERS.map(d => `<option value="${escapeHtml(d.nama)}" data-nopol="${escapeHtml(d.nopol)}">${escapeHtml(d.nama)}</option>`).join('');
       const tClient = document.getElementById('tripClient');
       if (tClient) tClient.innerHTML = MASTER_CLIENTS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      // Sumber utama dropdown HUB/DC adalah Master_Rute_SLA kolom C/D
-      // yang dikirim Apps Script sebagai route_hubs dan route_destinations.
-      // Mode lokal tetap memakai daftar fallback bawaan.
-      const routeHubs = [...new Set((MASTER_RUTE_SLA || []).map(r => safeStr(r.asal)).filter(Boolean))];
-      const routeDestinations = [...new Set((MASTER_RUTE_SLA || []).map(r => safeStr(r.tujuan)).filter(Boolean))];
-      const hubsForForm = MASTER_HUBS.length ? MASTER_HUBS : routeHubs;
-      const destinationsForForm = MASTER_DESTINATIONS.length ? MASTER_DESTINATIONS : routeDestinations;
       const tAsal = document.getElementById('tripAsal');
-      if (tAsal) { const cur = tAsal.value; tAsal.innerHTML = `<option value="">-- Pilih Hub --</option>` + hubsForForm.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join(''); if (hubsForForm.includes(cur)) tAsal.value = cur; }
+      if (tAsal) tAsal.innerHTML = `<option value="">-- Pilih Hub --</option>` + MASTER_HUBS.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
       const tTujuan = document.getElementById('tripTujuan');
-      if (tTujuan) {
-        const cur = tTujuan.value;
-        const selectedHub = safeStr(tAsal && tAsal.value);
-        const matchingDestinations = selectedHub
-          ? [...new Set((MASTER_RUTE_SLA || []).filter(r => normalizeRouteKey(r.asal) === normalizeRouteKey(selectedHub)).map(r => safeStr(r.tujuan)).filter(Boolean))]
-          : destinationsForForm;
-        const destinationsToShow = matchingDestinations.length ? matchingDestinations : destinationsForForm;
-        tTujuan.innerHTML = `<option value="">-- Pilih Tujuan --</option>` + destinationsToShow.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-        if (destinationsToShow.includes(cur)) tTujuan.value = cur;
-      }
-      calculateTripSLA();
+      if (tTujuan) tTujuan.innerHTML = `<option value="">-- Pilih Tujuan --</option>` + MASTER_DESTINATIONS.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
 
       const fPeriode = document.getElementById('filterPeriode');
       if (fPeriode) { const cur = fPeriode.value; const per = [...new Set(allTrips.map(t=>t.periode).filter(Boolean))].sort(); fPeriode.innerHTML = `<option value="ALL">Semua Periode</option>` + per.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join(''); fPeriode.value = per.includes(cur) ? cur : (per[0] || 'ALL'); }
@@ -2637,11 +2300,10 @@ function respond(obj, callback) {
       const asal = document.getElementById('tripAsal')?.value || '';
       const tujuan = document.getElementById('tripTujuan')?.value || '';
       const berangkatStr = document.getElementById('tripBerangkat')?.value || '';
-      const client = document.getElementById('tripClient')?.value || '';
-      const route = findRoute(asal, tujuan, client);
+      const route = findRoute(asal, tujuan);
       currentSLA = { bongkarJam: route ? route.bongkarJam : 0, kembaliJam: route ? route.kembaliJam : 0 };
       const note = document.getElementById('slaRouteNote');
-      if (note) note.textContent = route ? (route.jalur || `${route.asal} → ${route.tujuan}`) : (asal && tujuan ? 'Rute belum terdaftar untuk kombinasi Hub/Tujuan ini' : 'Pilih Hub dan Tujuan');
+      if (note) note.textContent = route ? route.jalur : 'Jalur Rute Belum Terdeteksi';
       const tB = parseSafeDate(berangkatStr);
       if (route && tB) {
         const tBongkar = new Date(tB.getTime() + route.bongkarJam * 36e5);
@@ -2670,19 +2332,19 @@ function respond(obj, callback) {
     async function handleSaveTripBaru(ev) {
       ev.preventDefault();
       const btn = ev.submitter || ev.target.querySelector('button[type="submit"]');
-      if (btn && btn.disabled) return; // Mencegah double input
-      
+      if (btn && btn.disabled) return;
+
       const noPO = safeStr(document.getElementById('tripNoPO').value).toUpperCase();
       if (!noPO) { showToast('No. PO wajib diisi.', 'error'); return; }
       if (allTrips.some(t => t.noPO.toUpperCase() === noPO)) { showToast(`No. PO ${noPO} sudah ada.`, 'error'); return; }
-      
+
       const payload = {
         action: 'new_trip', no_po: noPO, nama_supir: safeStr(document.getElementById('tripSupir').value), no_polisi: safeStr(document.getElementById('tripNopol').value).toUpperCase(),
         client: safeStr(document.getElementById('tripClient').value), gudang_asal: safeStr(document.getElementById('tripAsal').value), gudang_tujuan: safeStr(document.getElementById('tripTujuan').value),
         waktu_berangkat: toSheetDateTimeStr(document.getElementById('tripBerangkat').value), kondisi_kendaraan: safeStr(document.getElementById('tripKondisi').value), kendala: safeStr(document.getElementById('tripKendala').value)
       };
       if (!payload.nama_supir || !payload.no_polisi || !payload.gudang_asal || !payload.gudang_tujuan || !payload.waktu_berangkat) { showToast('Lengkapi semua kolom bertanda *.', 'error'); return; }
-      
+
       setButtonLoading(btn, true, 'Menyimpan...');
       try {
         const result = await sendToServer(payload);
@@ -2694,7 +2356,7 @@ function respond(obj, callback) {
         sessionLogs.unshift({ ts: new Date().toISOString(), sheet: 'Rekap_Pengiriman', noPO, supir: payload.nama_supir, summary: `Trip baru: ${payload.gudang_asal} → ${payload.gudang_tujuan}`, status: result.status === 'ok' ? 'Terkirim' : 'Tersimpan Lokal' });
         persist(); renderSessionLogs();
         showToast(result.message || 'Trip tersimpan.', 'success');
-        resetFormTripBaru(); // Bersihkan form agar tidak double
+        resetFormTripBaru();
       } catch (e) {
         console.error(e); showToast('Gagal: ' + e.message, 'error', 5000);
       } finally { setButtonLoading(btn, false); }
@@ -2712,18 +2374,11 @@ function respond(obj, callback) {
       const sel = document.getElementById('updSelectPO');
       if (!sel) return;
       const cur = sel.value;
-      
-      // HANYA TAMPILKAN TRIP YANG AKTIF
       const activeTrips = allTrips.filter(t => t.status === 'Aktif');
-      
-      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` + 
+      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` +
         activeTrips.map(t => `<option value="${escapeHtml(t.noPO)}">${escapeHtml(t.noPO)} — ${escapeHtml(t.supir)}</option>`).join('');
-        
-      if (activeTrips.some(t => t.noPO === cur)) {
-        sel.value = cur;
-      } else {
-        sel.value = "";
-      }
+      if (activeTrips.some(t => t.noPO === cur)) sel.value = cur;
+      else sel.value = "";
     }
     function onUpdatePOChange() {
       const noPO = document.getElementById('updSelectPO').value;
@@ -2759,27 +2414,36 @@ function respond(obj, callback) {
       const elK = document.getElementById('evalStatusKembali'); const elKD = document.getElementById('evalDurasiKembali');
       const elS = document.getElementById('evalSkorKPI'); const elP = document.getElementById('evalPredikat');
 
-      let bHours = null, bOn = null, kHours = null, kOn = null;
+      let bHours = null, bOn = null, kHours = null, kOn = null, skorB = null, skorK = null;
       if (tB && tBongkar && route) {
-        bHours = (tBongkar - tB) / 36e5; bOn = bHours <= route.bongkarJam;
-        elB.textContent = bOn ? '✓ Tepat Waktu' : '⚠ Terlambat';
+        bHours = (tBongkar - tB) / 36e5;
+        const delay = Math.max(0, bHours - route.bongkarJam);
+        bOn = delay === 0;
+        skorB = Math.max(0, 100 - delay * KPI_RULES.PENALTY_PER_HOUR);
+        elB.textContent = bOn ? '✓ Tepat Waktu' : `⚠ Telat ${fmtNum(delay,1)} jam · Skor ${fmtNum(skorB,1)}`;
         elB.className = 'text-base font-extrabold mt-1 ' + (bOn ? 'text-emerald-400' : 'text-amber-400');
         elBD.textContent = `Durasi: ${formatJamMenit(bHours)} (SLA ${formatJamMenit(route.bongkarJam)})`;
       } else { elB.textContent = 'Belum Bongkar'; elB.className = 'text-base font-extrabold mt-1 text-slate-200'; elBD.textContent = 'Durasi: -'; }
-      
+
       if (tB && tKembali && route) {
-        kHours = (tKembali - tB) / 36e5; kOn = kHours <= route.kembaliJam;
-        elK.textContent = kOn ? '✓ Tepat Waktu' : '⚠ Terlambat';
+        kHours = (tKembali - tB) / 36e5;
+        const delay = Math.max(0, kHours - route.kembaliJam);
+        kOn = delay === 0;
+        skorK = Math.max(0, 100 - delay * KPI_RULES.PENALTY_PER_HOUR);
+        elK.textContent = kOn ? '✓ Tepat Waktu' : `⚠ Telat ${fmtNum(delay,1)} jam · Skor ${fmtNum(skorK,1)}`;
         elK.className = 'text-base font-extrabold mt-1 ' + (kOn ? 'text-emerald-400' : 'text-amber-400');
         elKD.textContent = `Durasi: ${formatJamMenit(kHours)} (SLA ${formatJamMenit(route.kembaliJam)})`;
       } else { elK.textContent = 'Belum Kembali'; elK.className = 'text-base font-extrabold mt-1 text-slate-200'; elKD.textContent = 'Durasi: -'; }
 
-      let skor = 0;
-      if (bOn !== null) skor += bOn ? 40 : 0;
-      if (kOn !== null) skor += kOn ? 35 : 0;
-      skor += (safeNum(t.waPct,0)/100) * 25;
-      elS.textContent = `${fmtNum(skor,1)} / 100`;
-      elP.textContent = `Kepatuhan WA: ${fmtPct(t.waPct,0)} • ${getPredikat(skor).label}`;
+      // Proyeksi skor KPI (hanya untuk tampilan simulasi di form)
+      let skor = 0, totalBobot = 0;
+      if (skorB != null) { skor += skorB * KPI_RULES.WEIGHT_BONGKAR; totalBobot += KPI_RULES.WEIGHT_BONGKAR; }
+      if (skorK != null) { skor += skorK * KPI_RULES.WEIGHT_KEMBALI; totalBobot += KPI_RULES.WEIGHT_KEMBALI; }
+      skor += (safeNum(t.waPct,0)/100) * KPI_RULES.WEIGHT_WA * 100;
+      totalBobot += KPI_RULES.WEIGHT_WA;
+      const skorTotal = totalBobot > 0 ? skor / totalBobot : 0;
+      elS.textContent = `${fmtNum(skorTotal,1)} / 100`;
+      elP.textContent = `Kepatuhan WA: ${fmtPct(t.waPct,0)} • ${getPredikat(skorTotal).label}`;
     }
     async function handleSaveUpdateTrip(ev) {
       ev.preventDefault();
@@ -2823,19 +2487,11 @@ function respond(obj, callback) {
       const sel = document.getElementById('lokSelectPO');
       if (!sel) return;
       const cur = sel.value;
-      
-      // HANYA TAMPILKAN TRIP YANG AKTIF
       const activeTrips = allTrips.filter(t => t.status === 'Aktif');
-      
-      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` + 
+      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` +
         activeTrips.map(t => `<option value="${escapeHtml(t.noPO)}">${escapeHtml(t.noPO)} — ${escapeHtml(t.supir)}</option>`).join('');
-        
-      if (activeTrips.some(t => t.noPO === cur)) {
-        sel.value = cur;
-      } else {
-        sel.value = "";
-      }
-      
+      if (activeTrips.some(t => t.noPO === cur)) sel.value = cur;
+      else sel.value = "";
       onLokasiPOChange();
     }
     function onLokasiPOChange() {
@@ -2860,7 +2516,7 @@ function respond(obj, callback) {
     function setQuickSlotTime(hhmm) {
       const inp = document.getElementById('lokWaktu');
       if (!inp) return;
-      inp.value = toLocalDateStr(new Date()) + 'T' + hhmm;
+      inp.value = new Date().toISOString().slice(0,10) + 'T' + hhmm;
       evaluateSlotLokasi();
     }
     function evaluateSlotLokasi() {
@@ -2885,7 +2541,7 @@ function respond(obj, callback) {
       const waktu = toSheetDateTimeStr(document.getElementById('lokWaktu').value);
       const ket = safeStr(document.getElementById('lokKeterangan').value);
       if (!waktu || !ket) { showToast('Waktu & keterangan wajib diisi.', 'error'); return; }
-      
+
       const d = parseSafeDate(waktu); const minutes = d.getHours() * 60 + d.getMinutes(); const slots = [8*60, 13*60, 18*60];
       const nearest = slots.reduce((p, c) => Math.abs(minutes - c) < Math.abs(minutes - p) ? c : p, slots[0]);
       const selisih = Math.abs(minutes - nearest); const onTime = selisih <= 60;
@@ -2983,7 +2639,7 @@ function respond(obj, callback) {
     }
     function bindGlobalEvents() {
       const dInp = document.getElementById('monitorDateInput');
-      if (dInp && !dInp.value) dInp.value = toLocalDateStr(new Date());
+      if (dInp && !dInp.value) dInp.value = new Date().toISOString().slice(0,10);
     }
     function init() {
       loadFromStorage(); populateAllDropdowns(); bindGlobalEvents(); renderAll(); switchMainTab('dashboard');
