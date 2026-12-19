@@ -1223,7 +1223,11 @@ function readAllData(ss) {
       var rawWa = tVal[t][18];
       var waPct = (typeof rawWa === 'number') ? Math.round(rawWa * 1000) / 10 : String(tDisp[t][18] || '');
       var rawSkor = tVal[t][19];
-      var skorVal = (typeof rawSkor === 'number') ? Math.round(rawSkor * 10) / 10 : (parseFloat(String(tDisp[t][19]).replace(',', '.')) || 0);
+      var skorDisplay = String(tDisp[t][19] || '').trim();
+      var parsedSkor = (typeof rawSkor === 'number' &amp;&amp; isFinite(rawSkor))
+        ? rawSkor : (skorDisplay !== '' ? parseFloat(skorDisplay.replace(',', '.')) : NaN);
+      var skorValid = isFinite(parsedSkor);
+      var skorVal = skorValid ? Math.round(parsedSkor * 10) / 10 : null;
       var rawProg = tVal[t][23];
       var progPct = (typeof rawProg === 'number') ? Math.round(rawProg * 1000) / 10 : 0;
 
@@ -1236,7 +1240,8 @@ function readAllData(ss) {
         aktual_kembali: fmtDate(tVal[t][11], tz), batas_bongkar_teks: String(tDisp[t][12] || '').trim(),
         aktual_bongkar_teks: String(tDisp[t][13] || '').trim(), status_bongkar: String(tDisp[t][14] || '').trim(),
         batas_kembali_teks: String(tDisp[t][15] || '').trim(), aktual_kembali_teks: String(tDisp[t][16] || '').trim(),
-        status_kembali: String(tDisp[t][17] || '').trim(), kepatuhan_wa: waPct, skor_kpi: skorVal,
+        status_kembali: String(tDisp[t][17] || '').trim(), kepatuhan_wa: waPct,
+        skor_kpi: skorVal, skor_kpi_valid: skorValid,
         kondisi_kendaraan: String(tVal[t][20] || '').trim(), kendala: String(tVal[t][21] || '').trim(),
         status_po: String(tDisp[t][22] || '').trim(), progress_pct: progPct, periode: String(tDisp[t][25] || '').trim()
       });
@@ -1686,6 +1691,11 @@ function respond(obj, callback) {
       const aktKembali = normalizeDateStr(t.aktual_kembali !== undefined ? t.aktual_kembali : (t.aktKembali !== undefined ? t.aktKembali : t.akKembali));
       const waRaw = t.kepatuhan_wa !== undefined ? t.kepatuhan_wa : t.waPct;
       const waPct = parseWaComplianceValue(waRaw, 0);
+      const scoreRaw = t.skor_kpi;
+      const scoreValid = t.skor_kpi_valid !== undefined
+        ? !!t.skor_kpi_valid
+        : (scoreRaw !== undefined && scoreRaw !== null && String(scoreRaw).trim() !== '' && Number.isFinite(Number(scoreRaw)));
+      const scoreKpi = scoreValid ? safeNum(scoreRaw, 0) : null;
       const statusPo = safeStr(t.status_po || t.status);
       const status = aktKembali || statusPo.toLowerCase() === "selesai" ? "Selesai" : "Aktif";
       return {
@@ -1693,7 +1703,9 @@ function respond(obj, callback) {
         berangkat, waktu_berangkat: berangkat, estimasi_bongkar: normalizeDateStr(t.estimasi_bongkar), aktBongkar, aktual_bongkar: aktBongkar, estimasi_kembali: normalizeDateStr(t.estimasi_kembali), aktKembali, aktual_kembali: aktKembali,
         batas_bongkar_teks: safeStr(t.batas_bongkar_teks), aktual_bongkar_teks: safeStr(t.aktual_bongkar_teks), status_bongkar: safeStr(t.status_bongkar),
         batas_kembali_teks: safeStr(t.batas_kembali_teks), aktual_kembali_teks: safeStr(t.aktual_kembali_teks), status_kembali: safeStr(t.status_kembali),
-        waPct, kepatuhan_wa: waRaw !== undefined ? waRaw : waPct, skor_kpi: safeNum(t.skor_kpi), kondisi: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"), kondisi_kendaraan: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"),
+        waPct, kepatuhan_wa: waRaw !== undefined ? waRaw : waPct,
+        skor_kpi: scoreKpi, skor_kpi_valid: scoreValid,
+        kondisi: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"), kondisi_kendaraan: safeStr(t.kondisi_kendaraan || t.kondisi, "Normal"),
         kendala: safeStr(t.kendala), status, status_po: statusPo || status, progress_pct: safeNum(t.progress_pct), periode: safeStr(t.periode) || getPeriodeBulanTahun(berangkat)
       };
     }
@@ -1944,6 +1956,16 @@ function respond(obj, callback) {
       skor += (Math.max(0, Math.min(100, safeNum(trip.waPct, 0))) / 100) * 25;
       return { route, bongkarJam, kembaliJam, bongkarHours, bongkarOnTime, kembaliHours, kembaliOnTime, skor };
     }
+    // Skor KPI dashboard selalu bersumber dari kolom T Rekap_Pengiriman.
+    function getSheetKpiScore(trip) {
+      return trip && trip.skor_kpi_valid === true && Number.isFinite(Number(trip.skor_kpi))
+        ? Number(trip.skor_kpi) : null;
+    }
+    function isSheetOnTime(trip, statusField, fallbackField) {
+      const status = safeStr(trip && trip[statusField]);
+      if (status) return status.toLocaleLowerCase('id-ID') === 'tepat waktu';
+      return computeTripStatus(trip)[fallbackField] === true;
+    }
     function getFilteredTrips() {
       const fPeriode = document.getElementById('filterPeriode')?.value || 'ALL';
       const fStatus = document.getElementById('filterStatus')?.value || 'ALL';
@@ -1978,14 +2000,14 @@ function respond(obj, callback) {
       document.getElementById('kpiAktifCount').textContent = aktif;
       
       const bongkarTrips = trips.filter(t => t.aktBongkar);
-      const bongkarOnTime = bongkarTrips.filter(t => computeTripStatus(t).bongkarOnTime === true).length;
+      const bongkarOnTime = bongkarTrips.filter(t => isSheetOnTime(t, 'status_bongkar', 'bongkarOnTime')).length;
       const bongkarPct = bongkarTrips.length ? (bongkarOnTime / bongkarTrips.length) * 100 : 0;
       document.getElementById('kpiOnTimeBongkar').textContent = fmtPct(bongkarPct);
       document.getElementById('barOnTimeBongkar').style.width = bongkarPct + '%';
       document.getElementById('subOnTimeBongkar').textContent = `${bongkarOnTime} dari ${bongkarTrips.length} trip sudah bongkar tepat waktu`;
       
       const kembaliTrips = trips.filter(t => t.aktKembali);
-      const kembaliOnTime = kembaliTrips.filter(t => computeTripStatus(t).kembaliOnTime === true).length;
+      const kembaliOnTime = kembaliTrips.filter(t => isSheetOnTime(t, 'status_kembali', 'kembaliOnTime')).length;
       const kembaliPct = kembaliTrips.length ? (kembaliOnTime / kembaliTrips.length) * 100 : 0;
       document.getElementById('kpiOnTimeKembali').textContent = fmtPct(kembaliPct);
       document.getElementById('barOnTimeKembali').style.width = kembaliPct + '%';
@@ -1995,9 +2017,8 @@ function respond(obj, callback) {
       document.getElementById('kpiKepatuhanWA').textContent = fmtPct(avgWA);
       document.getElementById('barKepatuhanWA').style.width = avgWA + '%';
       
-      const finished = trips.filter(t => t.status === 'Selesai');
-      const scored = finished.length ? finished : trips.filter(t => t.aktBongkar);
-      const avgSkor = scored.length ? scored.reduce((s,t)=>s + computeTripStatus(t).skor, 0) / scored.length : 0;
+      const scored = trips.map(t => getSheetKpiScore(t)).filter(v => v !== null);
+      const avgSkor = scored.length ? scored.reduce((s,v)=>s + v, 0) / scored.length : 0;
       const predikat = getPredikat(avgSkor);
       document.getElementById('kpiSkorAkhir').textContent = fmtNum(avgSkor, 1);
       const pred = document.getElementById('kpiPredikatBadge');
@@ -2015,17 +2036,19 @@ function respond(obj, callback) {
       
       const rows = Object.entries(byDriver).map(([nama, tr]) => {
         const meta = MASTER_DRIVERS.find(d => d.nama === nama) || {};
-        const scored = tr.filter(t => t.aktKembali || t.aktBongkar);
-        let sumSkor = 0, sumB = 0, sumK = 0, sumWA = 0, nB = 0, nK = 0, oB = 0, oK = 0;
-        scored.forEach(t => {
+        const scoredTrips = tr.filter(t => getSheetKpiScore(t) !== null);
+        const scored = scoredTrips.map(t => getSheetKpiScore(t));
+        const measured = tr.filter(t => t.aktKembali || t.aktBongkar);
+        let sumSkor = scored.reduce((sum, value) => sum + value, 0);
+        let sumB = 0, sumK = 0, sumWA = 0, nB = 0, nK = 0, oB = 0, oK = 0;
+        measured.forEach(t => {
           const r = computeTripStatus(t);
-          sumSkor += r.skor;
-          if (r.bongkarHours !== null) { sumB += r.bongkarHours; nB++; if (r.bongkarOnTime) oB++; }
-          if (r.kembaliHours !== null) { sumK += r.kembaliHours; nK++; if (r.kembaliOnTime) oK++; }
-          sumWA += safeNum(t.waPct,0);
+          if (r.bongkarHours !== null) { sumB += r.bongkarHours; nB++; if (isSheetOnTime(t, 'status_bongkar', 'bongkarOnTime')) oB++; }
+          if (r.kembaliHours !== null) { sumK += r.kembaliHours; nK++; if (isSheetOnTime(t, 'status_kembali', 'kembaliOnTime')) oK++; }
         });
+        scoredTrips.forEach(t => { sumWA += safeNum(t.waPct, 0); });
         const n = scored.length || 1;
-        return { nama, nopol: meta.nopol || '-', trips: tr.length, avgSkor: sumSkor / n, avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0, avgWA: scored.length ? sumWA / scored.length : 0, pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0 };
+        return { nama, nopol: meta.nopol || '-', trips: tr.length, avgSkor: scored.length ? sumSkor / n : 0, avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0, avgWA: scored.length ? sumWA / scored.length : 0, pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0 };
       }).sort((a,b) => b.avgSkor - a.avgSkor);
       
       if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11" class="py-8 px-3 text-center text-slate-400">Belum ada supir terdaftar.</td></tr>`; return; }
@@ -2083,7 +2106,7 @@ function respond(obj, callback) {
             <div class="grid grid-cols-3 gap-1.5 mt-1.5 text-[10px]">
               <div class="text-slate-500">Bongkar: <span class="font-bold text-slate-800">${r.bongkarHours!==null?formatJamMenit(r.bongkarHours):'-'}</span></div>
               <div class="text-slate-500">Kembali: <span class="font-bold text-slate-800">${r.kembaliHours!==null?formatJamMenit(r.kembaliHours):'-'}</span></div>
-              <div class="text-slate-500">Skor: <span class="font-bold text-emerald-700">${fmtNum(r.skor,1)}</span></div>
+              <div class="text-slate-500">Skor: <span class="font-bold text-emerald-700">${fmtNum(getSheetKpiScore(t),1)}</span></div>
             </div>
           </div>`;
         }).join('');
@@ -2116,10 +2139,10 @@ function respond(obj, callback) {
           <td class="py-3 px-3"><div class="text-xs font-bold">${escapeHtml(t.supir)}</div><div class="text-[11px] text-slate-500">${escapeHtml(t.nopol)}</div></td>
           <td class="py-3 px-3"><div class="text-xs font-bold">${escapeHtml(t.client)}</div><div class="text-[11px] text-slate-500">${escapeHtml(t.asal)} → ${escapeHtml(t.tujuan)}</div></td>
           <td class="py-3 px-3 text-xs">${formatDisplayDateTime(parseSafeDate(t.berangkat))}</td>
-          <td class="py-3 px-3 text-xs">${t.aktBongkar ? formatDisplayDateTime(parseSafeDate(t.aktBongkar)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.bongkarJam!==null?formatJamMenit(r.bongkarJam):'-'}</div></td>
-          <td class="py-3 px-3 text-xs">${t.aktKembali ? formatDisplayDateTime(parseSafeDate(t.aktKembali)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.kembaliJam!==null?formatJamMenit(r.kembaliJam):'-'}</div></td>
+          <td class="py-3 px-3 text-xs">${t.aktBongkar ? formatDisplayDateTime(parseSafeDate(t.aktBongkar)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.bongkarJam!==null?formatJamMenit(r.bongkarJam):'-'}</div><div class="text-[10px] font-semibold ${safeStr(t.status_bongkar)==='Tepat Waktu'?'text-emerald-700':'text-amber-700'}">${escapeHtml(t.status_bongkar || '-')}</div></td>
+          <td class="py-3 px-3 text-xs">${t.aktKembali ? formatDisplayDateTime(parseSafeDate(t.aktKembali)) : '<span class="text-slate-400">-</span>'}<div class="text-[10px] text-slate-500">SLA: ${r.kembaliJam!==null?formatJamMenit(r.kembaliJam):'-'}</div><div class="text-[10px] font-semibold ${safeStr(t.status_kembali)==='Tepat Waktu'?'text-emerald-700':'text-amber-700'}">${escapeHtml(t.status_kembali || '-')}</div></td>
           <td class="py-3 px-3 text-center"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${waColor}">${fmtPct(t.waPct,0)}</span></td>
-          <td class="py-3 px-3 text-center"><strong class="text-xs">${fmtNum(r.skor,1)}</strong></td>
+          <td class="py-3 px-3 text-center"><strong class="text-xs">${fmtNum(getSheetKpiScore(t),1)}</strong></td>
           <td class="py-3 px-3 text-right">
             <div class="flex justify-end gap-1 flex-wrap">
               <button type="button" onclick="quickAction('update','${escapeJS(t.noPO)}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold" title="Update jam">Jam</button>
@@ -2148,12 +2171,12 @@ function respond(obj, callback) {
         const selesai = trips.filter(t => t.status === 'Selesai').length;
         const aktif = total - selesai;
         const bTrips = trips.filter(t => t.aktBongkar);
-        const bPct = bTrips.length ? (bTrips.filter(t=>computeTripStatus(t).bongkarOnTime).length / bTrips.length) * 100 : 0;
+        const bPct = bTrips.length ? (bTrips.filter(t=>isSheetOnTime(t, 'status_bongkar', 'bongkarOnTime')).length / bTrips.length) * 100 : 0;
         const kTrips = trips.filter(t => t.aktKembali);
-        const kPct = kTrips.length ? (kTrips.filter(t=>computeTripStatus(t).kembaliOnTime).length / kTrips.length) * 100 : 0;
+        const kPct = kTrips.length ? (kTrips.filter(t=>isSheetOnTime(t, 'status_kembali', 'kembaliOnTime')).length / kTrips.length) * 100 : 0;
         const waPct = trips.length ? trips.reduce((s,t)=>s+safeNum(t.waPct,0),0)/trips.length : 0;
-        const scored = selesai ? trips.filter(t=>t.status==='Selesai') : bTrips;
-        const avgSkor = scored.length ? scored.reduce((s,t)=>s+computeTripStatus(t).skor,0)/scored.length : 0;
+        const scored = trips.map(t => getSheetKpiScore(t)).filter(v => v !== null);
+        const avgSkor = scored.length ? scored.reduce((s,v)=>s+v,0)/scored.length : 0;
         const p = getPredikat(avgSkor);
         return `<tr class="hover:bg-slate-50">
           <td class="py-3 px-3 font-bold">${escapeHtml(periode)}</td>
