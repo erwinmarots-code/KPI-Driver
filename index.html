@@ -5,152 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Terpadu Operasional Armada, Ceklis WAG & KPI Supir</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tambahan library untuk otomatis simpan gambar -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      -webkit-font-smoothing: antialiased;
-    }
-    .glass-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06);
-    }
-    .poster-shadow {
-      box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.24);
-    }
-    .progress-fill {
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .slot-btn {
-      transition: transform 0.12s ease, background-color 0.15s ease;
-      user-select: none;
-    }
-    .slot-btn:active {
-      transform: scale(0.94);
-    }
-    /* Mode Screenshot Bersih: sembunyikan seluruh header, toolbar, dan log bawah */
-    body.clean-screenshot-mode {
-      background-color: #e2e8f0;
-    }
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06); }
+    .poster-shadow { box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.24); }
+    .progress-fill { transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .slot-btn { transition: transform 0.12s ease, background-color 0.15s ease; user-select: none; }
+    .slot-btn:active { transform: scale(0.94); }
+    body.clean-screenshot-mode { background-color: #e2e8f0; }
     body.clean-screenshot-mode #appHeader,
     body.clean-screenshot-mode #ceklisControlBar,
     body.clean-screenshot-mode #ceklisHintBar,
-    body.clean-screenshot-mode #globalSessionLogSection {
-      display: none !important;
-    }
-    body.clean-screenshot-mode #appMainContainer {
-      padding-top: 1rem;
-      padding-bottom: 4.5rem;
-    }
-    body.clean-screenshot-mode #floatingExitScreenshotBtn {
-      display: flex !important;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(20px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .progress-fill, .slot-btn, * { transition: none !important; animation: none !important; }
-    }
+    body.clean-screenshot-mode #globalSessionLogSection { display: none !important; }
+    body.clean-screenshot-mode #appMainContainer { padding-top: 1rem; padding-bottom: 4.5rem; }
+    body.clean-screenshot-mode #floatingExitScreenshotBtn { display: flex !important; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalSlideIn { from { opacity: 0; transform: translateY(-20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-overlay { animation: modalFadeIn 0.2s ease-out; }
+    .modal-content { animation: modalSlideIn 0.25s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .progress-fill, .slot-btn, * { transition: none !important; animation: none !important; } }
 
-    /* Tampilan tabel Ceklis WAG: dirapikan mengikuti referensi visual.
-       Hanya mengatur presentasi; logika, event handler, dan data tidak diubah. */
-    #capture-card .overflow-x-auto > table {
-      width: 100%;
-      min-width: 650px;
-      table-layout: fixed;
-      border-collapse: collapse;
-      background: #fff;
-    }
-    #capture-card .overflow-x-auto > table thead tr {
-      height: 36px;
-      background: #101a2e;
-    }
-    #capture-card .overflow-x-auto > table thead th {
-      padding: 9px 8px;
-      color: #fff;
-      font-size: 10px;
-      line-height: 1.15;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
+    #capture-card .overflow-x-auto > table { width: 100%; min-width: 650px; table-layout: fixed; border-collapse: collapse; background: #fff; }
+    #capture-card .overflow-x-auto > table thead tr { height: 36px; background: #101a2e; }
+    #capture-card .overflow-x-auto > table thead th { padding: 9px 8px; color: #fff; font-size: 10px; line-height: 1.15; white-space: nowrap; vertical-align: middle; }
     #capture-card .overflow-x-auto > table thead th:nth-child(1) { width: 5%; }
     #capture-card .overflow-x-auto > table thead th:nth-child(2) { width: 26%; }
     #capture-card .overflow-x-auto > table thead th:nth-child(3) { width: 28%; }
     #capture-card .overflow-x-auto > table thead th:nth-child(4),
     #capture-card .overflow-x-auto > table thead th:nth-child(5),
-    #capture-card .overflow-x-auto > table thead th:nth-child(6) {
-      width: 10%;
-      text-align: center;
-    }
-    #capture-card .overflow-x-auto > table thead th:nth-child(7) {
-      width: 11%;
-      text-align: center;
-    }
-    #capture-card #checklistTableBody tr {
-      height: auto;
-      min-height: 60px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    #capture-card #checklistTableBody td {
-      padding: 7px 8px;
-      vertical-align: middle;
-      line-height: 1.35;
-      overflow: visible;
-    }
+    #capture-card .overflow-x-auto > table thead th:nth-child(6) { width: 10%; text-align: center; }
+    #capture-card .overflow-x-auto > table thead th:nth-child(7) { width: 11%; text-align: center; }
+    #capture-card #checklistTableBody tr { height: auto; min-height: 60px; border-bottom: 1px solid #e2e8f0; }
+    #capture-card #checklistTableBody td { padding: 7px 8px; vertical-align: middle; line-height: 1.35; overflow: visible; }
     #capture-card #checklistTableBody td > div,
     #capture-card #checklistTableBody td > span,
     #capture-card #checklistTableBody td button,
-    #capture-card #checklistTableBody td button span {
-      opacity: 1 !important;
-      visibility: visible !important;
-      text-indent: 0 !important;
-      -webkit-text-fill-color: currentColor;
-    }
+    #capture-card #checklistTableBody td button span { opacity: 1 !important; visibility: visible !important; text-indent: 0 !important; -webkit-text-fill-color: currentColor; }
     #capture-card #checklistTableBody td:nth-child(1),
     #capture-card #checklistTableBody td:nth-child(4),
     #capture-card #checklistTableBody td:nth-child(5),
     #capture-card #checklistTableBody td:nth-child(6),
-    #capture-card #checklistTableBody td:nth-child(7) {
-      text-align: center;
-    }
+    #capture-card #checklistTableBody td:nth-child(7) { text-align: center; }
     #capture-card #checklistTableBody td:nth-child(2) > div:first-child,
-    #capture-card #checklistTableBody td:nth-child(3) {
-      font-size: 11px;
-    }
+    #capture-card #checklistTableBody td:nth-child(3) { font-size: 11px; }
     #capture-card #checklistTableBody td:nth-child(2) > div:last-child,
-    #capture-card #checklistTableBody td:nth-child(3) > div {
-      margin-top: 3px;
-      font-size: 9px;
-      line-height: 1.25;
-    }
+    #capture-card #checklistTableBody td:nth-child(3) > div { margin-top: 3px; font-size: 9px; line-height: 1.25; }
     #capture-card .slot-btn,
-    #capture-card #checklistTableBody td > span.inline-flex {
-      width: 44px;
-      min-width: 44px;
-      height: 44px;
-      min-height: 44px;
-      border-radius: 9px;
-      box-sizing: border-box;
-    }
-    #capture-card #checklistTableBody tr:hover {
-      background: #f8fafc;
-    }
+    #capture-card #checklistTableBody td > span.inline-flex { width: 44px; min-width: 44px; height: 44px; min-height: 44px; border-radius: 9px; box-sizing: border-box; }
+    #capture-card #checklistTableBody tr:hover { background: #f8fafc; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast Notification -->
   <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Tombol Melayang untuk Keluar dari Mode Screenshot Bersih (Jika tidak sengaja terklik) -->
   <button id="floatingExitScreenshotBtn" type="button" onclick="toggleCleanScreenshotMode(false)"
           class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 hover:bg-slate-900 text-white text-xs font-extrabold shadow-2xl border border-white/20 backdrop-blur">
     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -160,9 +73,7 @@
     Keluar Mode Tampilan Penuh
   </button>
 
-  <!-- =================================================================== -->
-  <!-- HEADER UTAMA & NAVIGASI 6 TAB TERPADU                               -->
-  <!-- =================================================================== -->
+  <!-- HEADER -->
   <header id="appHeader" class="bg-gradient-to-r from-slate-950 via-blue-950 to-emerald-950 text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -185,27 +96,19 @@
             </p>
           </div>
         </div>
-
         <div class="flex flex-wrap items-center gap-2">
           <a href="https://docs.google.com/spreadsheets/d/1MQ3F7iwQjVPvmrFETUS10y3TgkO6vOPXMWpyHMTUmxU/edit" target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">
-            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
-            </svg>
+            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
             Buka Google Sheet
           </a>
-
-          <button type="button" onclick="syncFromGoogleSheet(true)" aria-label="Refresh data dari Google Sheet"
-                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/25 hover:bg-blue-500/35 text-blue-100 text-xs font-semibold border border-blue-400/30 transition">
-            <svg id="globalRefreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
-            </svg>
+          <button type="button" onclick="syncFromGoogleSheet(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/25 hover:bg-blue-500/35 text-blue-100 text-xs font-semibold border border-blue-400/30 transition">
+            <svg id="globalRefreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
             Refresh Live
           </button>
         </div>
       </div>
 
-      <!-- 6 Tab Navigasi Utama -->
       <nav class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" aria-label="Navigasi Utama" role="tablist">
         <button type="button" id="tabBtn-dashboard" role="tab" aria-selected="true" onclick="switchMainTab('dashboard')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition">
@@ -217,7 +120,6 @@
             <div class="text-[10px] font-normal text-slate-500 truncate">Skor & Peringkat</div>
           </div>
         </button>
-
         <button type="button" id="tabBtn-ceklis" role="tab" aria-selected="false" onclick="switchMainTab('ceklis')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0">
@@ -231,7 +133,6 @@
             <div class="text-[10px] font-normal text-slate-300 truncate">Share WA Group</div>
           </div>
         </button>
-
         <button type="button" id="tabBtn-trip" role="tab" aria-selected="false" onclick="switchMainTab('trip')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-blue-300 flex items-center justify-center shrink-0">
@@ -242,7 +143,6 @@
             <div class="text-[10px] font-normal text-slate-300 truncate">Rekap_Pengiriman</div>
           </div>
         </button>
-
         <button type="button" id="tabBtn-update" role="tab" aria-selected="false" onclick="switchMainTab('update')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
@@ -253,7 +153,6 @@
             <div class="text-[10px] font-normal text-slate-300 truncate">Update Jam SLA</div>
           </div>
         </button>
-
         <button type="button" id="tabBtn-lokasi" role="tab" aria-selected="false" onclick="switchMainTab('lokasi')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-sky-300 flex items-center justify-center shrink-0">
@@ -264,7 +163,6 @@
             <div class="text-[10px] font-normal text-slate-300 truncate">Log Lokasi GPS</div>
           </div>
         </button>
-
         <button type="button" id="tabBtn-koneksi" role="tab" aria-selected="false" onclick="switchMainTab('koneksi')"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-purple-300 flex items-center justify-center shrink-0">
@@ -279,55 +177,41 @@
     </div>
   </header>
 
-  <!-- =================================================================== -->
-  <!-- KONTAINER UTAMA (6 PANEL TERPADU)                                   -->
-  <!-- =================================================================== -->
   <main id="appMainContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- ================================================================= -->
-    <!-- TAB 1: DASHBOARD KPI & MONITORING ARMADA                          -->
-    <!-- ================================================================= -->
+    <!-- TAB 1 DASHBOARD -->
     <section id="panel-dashboard" class="space-y-6">
-      <!-- Bar Filter -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
           <div>
             <label for="filterPeriode" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Periode Bulan–Tahun Berangkat</label>
-            <select id="filterPeriode" onchange="applyDashboardFilters()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-blue-500 outline-none">
+            <select id="filterPeriode" onchange="applyDashboardFilters()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-blue-500 outline-none">
               <option value="ALL">Semua Periode</option>
             </select>
           </div>
-
           <div>
             <label for="filterStatus" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Perjalanan</label>
-            <select id="filterStatus" onchange="applyDashboardFilters()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-500 outline-none">
+            <select id="filterStatus" onchange="applyDashboardFilters()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-500 outline-none">
               <option value="ALL">Semua Status (Aktif & Selesai)</option>
               <option value="Aktif">Trip Aktif (Dalam Perjalanan)</option>
               <option value="Selesai">Trip Selesai (Sudah Kembali)</option>
             </select>
           </div>
-
           <div>
             <label for="filterClient" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Filter Client</label>
-            <select id="filterClient" onchange="applyDashboardFilters()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-500 outline-none">
+            <select id="filterClient" onchange="applyDashboardFilters()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-500 outline-none">
               <option value="ALL">Semua Client</option>
             </select>
           </div>
-
           <div>
             <label for="filterSupir" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Filter Nama Supir</label>
-            <select id="filterSupir" onchange="applyDashboardFilters()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-500 outline-none">
+            <select id="filterSupir" onchange="applyDashboardFilters()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-500 outline-none">
               <option value="ALL">Semua Supir Armada</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- 5 Kartu Ringkasan KPI -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div>
@@ -344,7 +228,6 @@
             <span class="text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md"><span id="kpiAktifCount">7</span> Aktif</span>
           </div>
         </div>
-
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -360,7 +243,6 @@
             <p id="subOnTimeBongkar" class="text-[11px] text-slate-500">7 dari 7 trip on-time · skor rata-rata (0–100)</p>
           </div>
         </div>
-
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -376,7 +258,6 @@
             <p id="subOnTimeKembali" class="text-[11px] text-slate-500">4 dari 4 trip on-time · skor rata-rata (0–100)</p>
           </div>
         </div>
-
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -392,7 +273,6 @@
             <p id="subKepatuhanWA" class="text-[11px] text-slate-500">Skor kepatuhan WA (0–100)</p>
           </div>
         </div>
-
         <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -402,31 +282,18 @@
             <div id="kpiSkorAkhir" class="text-3xl font-extrabold text-emerald-300 mt-2">100,0</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
-            <span id="kpiPredikatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-              Sangat Baik (A)
-            </span>
+            <span id="kpiPredikatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Sangat Baik (A)</span>
             <span class="text-[11px] text-slate-400">Trip Selesai</span>
           </div>
         </div>
       </div>
 
-      <!-- Sub-Navigasi Dashboard -->
       <div class="glass-card rounded-2xl p-2 flex flex-wrap gap-2">
-        <button type="button" id="dashSubBtn-supir" onclick="switchDashSubView('supir')"
-                class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm transition">
-          Peringkat Kinerja Supir
-        </button>
-        <button type="button" id="dashSubBtn-trip" onclick="switchDashSubView('trip')"
-                class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-          Rincian Perjalanan (PO) & Aksi Cepat
-        </button>
-        <button type="button" id="dashSubBtn-tren" onclick="switchDashSubView('tren')"
-                class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-          Rekap Tren Bulanan
-        </button>
+        <button type="button" id="dashSubBtn-supir" onclick="switchDashSubView('supir')" class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm transition">Peringkat Kinerja Supir</button>
+        <button type="button" id="dashSubBtn-trip" onclick="switchDashSubView('trip')" class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">Rincian Perjalanan (PO) & Aksi Cepat</button>
+        <button type="button" id="dashSubBtn-tren" onclick="switchDashSubView('tren')" class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">Rekap Tren Bulanan</button>
       </div>
 
-      <!-- Sub-View 1a: Peringkat Kinerja Supir -->
       <div id="dashSubView-supir" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div id="driverTableCol" class="lg:col-span-12 glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
@@ -434,11 +301,8 @@
               <h2 class="text-lg font-bold text-slate-900">Peringkat & Kinerja Per Supir</h2>
               <p class="text-xs sm:text-sm text-slate-500">Klik baris supir untuk melihat detail PO dan rincian nilai masing-masing parameter.</p>
             </div>
-            <span id="supirCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-              15 Supir Terdaftar
-            </span>
+            <span id="supirCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">15 Supir Terdaftar</span>
           </div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
@@ -460,8 +324,6 @@
             </table>
           </div>
         </div>
-
-        <!-- Drawer Detail Supir -->
         <div id="driverDetailDrawer" class="hidden lg:col-span-5 glass-card rounded-2xl p-5 space-y-4 border-l-4 border-l-blue-600">
           <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -473,22 +335,11 @@
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
             </button>
           </div>
-
           <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-xl bg-blue-50 p-2.5">
-              <div class="text-[11px] text-blue-700 font-semibold">Bongkar (40%)</div>
-              <div id="detailScoreBongkar" class="text-base font-extrabold text-blue-900 mt-0.5">-</div>
-            </div>
-            <div class="rounded-xl bg-indigo-50 p-2.5">
-              <div class="text-[11px] text-indigo-700 font-semibold">Kembali (35%)</div>
-              <div id="detailScoreKembali" class="text-base font-extrabold text-indigo-900 mt-0.5">-</div>
-            </div>
-            <div class="rounded-xl bg-emerald-50 p-2.5">
-              <div class="text-[11px] text-emerald-700 font-semibold">WA 6 Jam (25%)</div>
-              <div id="detailScoreWA" class="text-base font-extrabold text-emerald-900 mt-0.5">-</div>
-            </div>
+            <div class="rounded-xl bg-blue-50 p-2.5"><div class="text-[11px] text-blue-700 font-semibold">Bongkar (40%)</div><div id="detailScoreBongkar" class="text-base font-extrabold text-blue-900 mt-0.5">-</div></div>
+            <div class="rounded-xl bg-indigo-50 p-2.5"><div class="text-[11px] text-indigo-700 font-semibold">Kembali (35%)</div><div id="detailScoreKembali" class="text-base font-extrabold text-indigo-900 mt-0.5">-</div></div>
+            <div class="rounded-xl bg-emerald-50 p-2.5"><div class="text-[11px] text-emerald-700 font-semibold">WA 6 Jam (25%)</div><div id="detailScoreWA" class="text-base font-extrabold text-emerald-900 mt-0.5">-</div></div>
           </div>
-
           <div class="space-y-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Perjalanan Supir</h4>
             <div id="detailDriverTripsList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
@@ -496,7 +347,6 @@
         </div>
       </div>
 
-      <!-- Sub-View 1b: Rincian Perjalanan (PO) -->
       <div id="dashSubView-trip" class="hidden glass-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
           <div>
@@ -504,14 +354,10 @@
             <p class="text-xs sm:text-sm text-slate-500">Cari PO/Supir atau gunakan tombol aksi cepat untuk update jam, log WA, atau ceklis WAG.</p>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="tripSearchInput" oninput="applyDashboardFilters()" placeholder="Cari No. PO / Supir / Tujuan..."
-                   class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium focus:border-blue-500 outline-none w-52 sm:w-64" />
-            <span id="tripCountLabel" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl shrink-0">
-              11 PO
-            </span>
+            <input type="text" id="tripSearchInput" oninput="applyDashboardFilters()" placeholder="Cari No. PO / Supir / Tujuan..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium focus:border-blue-500 outline-none w-52 sm:w-64" />
+            <span id="tripCountLabel" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl shrink-0">11 PO</span>
           </div>
         </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -532,13 +378,11 @@
         </div>
       </div>
 
-      <!-- Sub-View 1c: Rekap Tren Bulanan -->
       <div id="dashSubView-tren" class="hidden glass-card rounded-2xl p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3.5">
           <h2 class="text-lg font-bold text-slate-900">Rekap Tren Kinerja Bulanan (Berdasarkan Bulan Berangkat)</h2>
           <p class="text-xs sm:text-sm text-slate-500">Perbandingan performa armada antarperiode bulan keberangkatan.</p>
         </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -560,36 +404,28 @@
       </div>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- TAB 2: CEKLIS LOKASI WAG (SIAP SCREENSHOT & SHARE WA GROUP)       -->
-    <!-- ================================================================= -->
+    <!-- TAB 2 CEKLIS WAG -->
     <section id="panel-ceklis" class="hidden flex flex-col items-center space-y-3">
-      <!-- Bar Kontrol Ceklis -->
       <div id="ceklisControlBar" class="w-full max-w-[700px] glass-card rounded-2xl p-4 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <label for="monitorDateInput" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tanggal Pantauan</label>
             <div class="flex gap-1">
-              <input type="date" id="monitorDateInput" onchange="renderCeklisWAG()"
-                     class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-blue-500 outline-none" />
+              <input type="date" id="monitorDateInput" onchange="renderCeklisWAG()" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-blue-500 outline-none" />
               <button type="button" onclick="shiftMonitorDate(-1)" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700" title="Mundur 1 Hari">-1H</button>
               <button type="button" onclick="setTodayMonitorDate()" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[11px] font-bold text-blue-700" title="Tanggal Hari Ini">Hari Ini</button>
             </div>
           </div>
-
           <div>
             <label for="rosterFilterSelect" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tampilan Armada</label>
-            <select id="rosterFilterSelect" onchange="renderCeklisWAG()"
-                    class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-white focus:border-blue-500 outline-none">
+            <select id="rosterFilterSelect" onchange="renderCeklisWAG()" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-white focus:border-blue-500 outline-none">
               <option value="ALL" selected>Semua 15 Armada (Aktif + Idle)</option>
               <option value="ACTIVE_ONLY">Hanya Armada Aktif (Jalan)</option>
             </select>
           </div>
-
           <div>
             <label for="slotHighlightSelect" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Sorot Slot Laporan</label>
-            <select id="slotHighlightSelect" onchange="renderCeklisWAG()"
-                    class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-white focus:border-blue-500 outline-none">
+            <select id="slotHighlightSelect" onchange="renderCeklisWAG()" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-white focus:border-blue-500 outline-none">
               <option value="ALL">Semua Slot (08 / 13 / 18)</option>
               <option value="08:00">Sorot Slot 08:00 WITA</option>
               <option value="13:00">Sorot Slot 13:00 WITA</option>
@@ -597,92 +433,62 @@
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="downloadPosterImage()"
-                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
-            </svg>
+          <button type="button" onclick="downloadPosterImage()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" /></svg>
             Simpan Gambar (PNG)
           </button>
-
-          <button type="button" onclick="copyWhatsAppReportText()"
-                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
-            </svg>
+          <button type="button" onclick="copyWhatsAppReportText()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" /></svg>
             Salin Teks Laporan WA
           </button>
         </div>
       </div>
 
-      <!-- Petunjuk Cepat -->
       <div id="ceklisHintBar" class="w-full max-w-[700px] px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-xs text-blue-900 flex items-center justify-between gap-2">
         <span><strong>Tips:</strong> Ketuk simbol slot (<code class="font-bold">✓</code> / <code class="font-bold">!</code> / <code class="font-bold">X</code> / <code class="font-bold">-</code>) untuk menyesuaikan status. Jam lapor tampil di bawah simbol <code class="font-bold">✓</code> / <code class="font-bold">!</code>.</span>
         <button type="button" onclick="resetManualChecklistOverrides()" class="shrink-0 font-bold underline hover:text-blue-700">Reset</button>
       </div>
 
-      <!-- KARTU POSTER LAPORAN CEKLIS LOKASI WA GROUP -->
       <article id="capture-card" class="w-full max-w-[700px] bg-white rounded-2xl overflow-hidden border border-slate-300 poster-shadow">
         <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white px-4 sm:px-6 py-4 border-b-4 border-emerald-500">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-                <span>OPERASIONAL LOGISTIK • SPX EXPRESS</span>
-              </div>
-              <h2 class="text-base sm:text-xl font-black tracking-tight leading-snug text-white">
-                LAPORAN PANTAUAN LOKASI ARMADA (UPDATE 6 JAM)
-              </h2>
-              <p id="cardDateSubtitle" class="text-xs sm:text-sm font-semibold text-emerald-200 mt-1">
-                Tanggal Pantauan: -
-              </p>
-              <p class="text-[11px] text-slate-300 mt-0.5">
-                Jadwal Wajib Lapor WA Group: <strong class="text-white">08:00 | 13:00 | 18:00 WITA</strong> (Toleransi ±1 Jam)
-              </p>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider mb-1.5"><span>OPERASIONAL LOGISTIK • SPX EXPRESS</span></div>
+              <h2 class="text-base sm:text-xl font-black tracking-tight leading-snug text-white">LAPORAN PANTAUAN LOKASI ARMADA (UPDATE 6 JAM)</h2>
+              <p id="cardDateSubtitle" class="text-xs sm:text-sm font-semibold text-emerald-200 mt-1">Tanggal Pantauan: -</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">Jadwal Wajib Lapor WA Group: <strong class="text-white">08:00 | 13:00 | 18:00 WITA</strong> (Toleransi ±1 Jam)</p>
             </div>
-
             <div class="hidden sm:flex flex-col items-end shrink-0 text-right">
               <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
-                <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                </svg>
+                <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
               </div>
               <span class="text-[10px] font-bold text-slate-400 mt-1.5 uppercase tracking-wider">SLA WA 6 JAM</span>
             </div>
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 p-3 sm:p-4 bg-slate-50 border-b border-slate-200">
           <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Armada Aktif</div>
             <div id="statSupirAktif" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">0 Supir</div>
             <div class="text-[10px] text-slate-400 font-medium">Dalam perjalanan</div>
           </div>
-
           <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Slot Terpenuhi</div>
             <div id="statSlotTerpenuhi" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">0 / 0</div>
             <div class="text-[10px] text-slate-400 font-medium">Tepat waktu hari ini</div>
           </div>
-
           <div class="bg-white rounded-xl border border-emerald-200 px-3 py-2.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Kepatuhan Hari Ini</div>
             <div id="statKepatuhanPct" class="text-lg sm:text-xl font-black text-emerald-600 mt-0.5">0,0%</div>
-            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1">
-              <div id="statKepatuhanBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
-            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1"><div id="statKepatuhanBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div></div>
           </div>
-
           <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Armada Idle</div>
             <div id="statArmadaIdle" class="text-lg sm:text-xl font-black text-slate-600 mt-0.5">0 Unit</div>
             <div class="text-[10px] text-slate-400 font-medium">Standby / Bebas lapor</div>
           </div>
         </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -699,107 +505,45 @@
             <tbody id="checklistTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
           </table>
         </div>
-
         <div class="bg-slate-900 text-slate-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[10px] sm:text-[11px]">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
-            <span class="inline-flex items-center gap-1 text-emerald-300">
-              <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/40 font-extrabold">✓</span> Tepat Waktu
-            </span>
-            <span class="inline-flex items-center gap-1 text-amber-300">
-              <span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/40 font-extrabold">!</span> Telat Lapor
-            </span>
-            <span class="inline-flex items-center gap-1 text-rose-300">
-              <span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-400/40 font-extrabold">X</span> Tidak Lapor / Lewat Batas
-            </span>
-            <span class="inline-flex items-center gap-1 text-slate-300">
-              <span class="px-1.5 py-0.2 rounded bg-slate-600 border border-slate-500 font-extrabold">-</span> Belum Waktunya / Idle
-            </span>
+            <span class="inline-flex items-center gap-1 text-emerald-300"><span class="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/40 font-extrabold">✓</span> Tepat Waktu</span>
+            <span class="inline-flex items-center gap-1 text-amber-300"><span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/40 font-extrabold">!</span> Telat Lapor</span>
+            <span class="inline-flex items-center gap-1 text-rose-300"><span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-400/40 font-extrabold">X</span> Tidak Lapor / Lewat Batas</span>
+            <span class="inline-flex items-center gap-1 text-slate-300"><span class="px-1.5 py-0.2 rounded bg-slate-600 border border-slate-500 font-extrabold">-</span> Belum Waktunya / Idle</span>
           </div>
-          <div id="cardFooterTimestamp" class="text-slate-400 font-medium shrink-0">
-            Dipantau: -
-          </div>
+          <div id="cardFooterTimestamp" class="text-slate-400 font-medium shrink-0">Dipantau: -</div>
         </div>
       </article>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- TAB 3: INPUT PERJALANAN BARU (REKAP_PENGIRIMAN)                   -->
-    <!-- ================================================================= -->
+    <!-- TAB 3 TRIP BARU -->
     <section id="panel-trip" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
       <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Perjalanan Baru (Keberangkatan)</h2>
           <p class="text-sm text-slate-500">Otomatis memperbarui <strong>Dashboard KPI</strong>, memunculkan armada di <strong>Ceklis WAG</strong>, dan mengirim ke <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Rekap_Pengiriman</code>.</p>
         </div>
-        <button type="button" onclick="setNow('tripBerangkat', calculateTripSLA)" class="self-start sm:self-auto text-xs font-semibold px-3 py-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
-          Set Jam Berangkat = Sekarang
-        </button>
+        <button type="button" onclick="setNow('tripBerangkat', calculateTripSLA)" class="self-start sm:self-auto text-xs font-semibold px-3 py-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Set Jam Berangkat = Sekarang</button>
       </div>
-
       <form id="formTripBaru" onsubmit="handleSaveTripBaru(event)" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          <div>
-            <label for="tripSupir" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Supir <span class="text-rose-500">*</span></label>
-            <select id="tripSupir" required onchange="onSupirChange()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none">
-            </select>
-          </div>
-
+          <div><label for="tripSupir" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Supir <span class="text-rose-500">*</span></label><select id="tripSupir" required onchange="onSupirChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none"></select></div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="tripNopol" class="block text-sm font-semibold text-slate-700">No. Polisi Armada <span class="text-rose-500">*</span></label>
               <span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">Auto-fill / Bisa Edit</span>
             </div>
-            <input type="text" id="tripNopol" required placeholder="Contoh: B 9721 KEU"
-                   class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-3 text-sm font-semibold uppercase focus:border-blue-500 outline-none" />
+            <input type="text" id="tripNopol" required placeholder="Contoh: B 9721 KEU" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-3 text-sm font-semibold uppercase focus:border-blue-500 outline-none" />
           </div>
-
-          <div>
-            <label for="tripNoPO" class="block text-sm font-semibold text-slate-700 mb-1.5">No. PO / Surat Jalan <span class="text-rose-500">*</span></label>
-            <input type="text" id="tripNoPO" required placeholder="Contoh: LT1QCA1S4..."
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold uppercase focus:border-blue-500 outline-none" />
-          </div>
-
-          <div>
-            <label for="tripClient" class="block text-sm font-semibold text-slate-700 mb-1.5">Client <span class="text-rose-500">*</span></label>
-            <select id="tripClient" required onchange="calculateTripSLA()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none">
-            </select>
-          </div>
-
-          <div>
-            <label for="tripAsal" class="block text-sm font-semibold text-slate-700 mb-1.5">Gudang Asal (Hub) <span class="text-rose-500">*</span></label>
-            <select id="tripAsal" required onchange="calculateTripSLA()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none">
-            </select>
-          </div>
-
-          <div>
-            <label for="tripTujuan" class="block text-sm font-semibold text-slate-700 mb-1.5">Gudang Tujuan (DC) <span class="text-rose-500">*</span></label>
-            <select id="tripTujuan" required onchange="calculateTripSLA()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none">
-            </select>
-          </div>
-
-          <div>
-            <label for="tripBerangkat" class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Muat / Berangkat <span class="text-rose-500">*</span></label>
-            <input type="datetime-local" id="tripBerangkat" required onchange="calculateTripSLA()"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
-          </div>
-
-          <div>
-            <label for="tripKondisi" class="block text-sm font-semibold text-slate-700 mb-1.5">Kondisi Kendaraan</label>
-            <input type="text" id="tripKondisi" value="Normal" placeholder="Normal / Perlu servis..."
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" />
-          </div>
-
-          <div>
-            <label for="tripKendala" class="block text-sm font-semibold text-slate-700 mb-1.5">Kendala Lapangan (Opsional)</label>
-            <input type="text" id="tripKendala" placeholder="Kosongkan jika lancar"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" />
-          </div>
+          <div><label for="tripNoPO" class="block text-sm font-semibold text-slate-700 mb-1.5">No. PO / Surat Jalan <span class="text-rose-500">*</span></label><input type="text" id="tripNoPO" required placeholder="Contoh: LT1QCA1S4..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold uppercase focus:border-blue-500 outline-none" /></div>
+          <div><label for="tripClient" class="block text-sm font-semibold text-slate-700 mb-1.5">Client <span class="text-rose-500">*</span></label><select id="tripClient" required onchange="calculateTripSLA()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none"></select></div>
+          <div><label for="tripAsal" class="block text-sm font-semibold text-slate-700 mb-1.5">Gudang Asal (Hub) <span class="text-rose-500">*</span></label><select id="tripAsal" required onchange="calculateTripSLA()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none"></select></div>
+          <div><label for="tripTujuan" class="block text-sm font-semibold text-slate-700 mb-1.5">Gudang Tujuan (DC) <span class="text-rose-500">*</span></label><select id="tripTujuan" required onchange="calculateTripSLA()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none"></select></div>
+          <div><label for="tripBerangkat" class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Muat / Berangkat <span class="text-rose-500">*</span></label><input type="datetime-local" id="tripBerangkat" required onchange="calculateTripSLA()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" /></div>
+          <div><label for="tripKondisi" class="block text-sm font-semibold text-slate-700 mb-1.5">Kondisi Kendaraan</label><input type="text" id="tripKondisi" value="Normal" placeholder="Normal / Perlu servis..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" /></div>
+          <div><label for="tripKendala" class="block text-sm font-semibold text-slate-700 mb-1.5">Kendala Lapangan (Opsional)</label><input type="text" id="tripKendala" placeholder="Kosongkan jika lancar" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" /></div>
         </div>
-
         <div class="rounded-2xl bg-gradient-to-br from-blue-50 via-slate-50 to-emerald-50 border border-blue-200/80 p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
@@ -808,165 +552,83 @@
             </div>
             <span id="slaRouteNote" class="text-xs font-medium text-blue-700 bg-blue-100/80 px-2.5 py-1 rounded-lg">Jalur Rute Terdeteksi</span>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80">
-              <div class="text-xs text-slate-500 font-medium">Batas Jam Bongkar</div>
-              <div id="prevBatasBongkar" class="text-base font-extrabold text-slate-900 mt-1">-</div>
-            </div>
-            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80">
-              <div class="text-xs text-slate-500 font-medium">Estimasi Tiba / Bongkar</div>
-              <div id="prevEstBongkar" class="text-base font-extrabold text-blue-700 mt-1">-</div>
-            </div>
-            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80">
-              <div class="text-xs text-slate-500 font-medium">Batas Total Jam Kembali</div>
-              <div id="prevBatasKembali" class="text-base font-extrabold text-slate-900 mt-1">-</div>
-            </div>
-            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80">
-              <div class="text-xs text-slate-500 font-medium">Estimasi Kembali ke Kantor</div>
-              <div id="prevEstKembali" class="text-base font-extrabold text-emerald-700 mt-1">-</div>
-            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80"><div class="text-xs text-slate-500 font-medium">Batas Jam Bongkar</div><div id="prevBatasBongkar" class="text-base font-extrabold text-slate-900 mt-1">-</div></div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80"><div class="text-xs text-slate-500 font-medium">Estimasi Tiba / Bongkar</div><div id="prevEstBongkar" class="text-base font-extrabold text-blue-700 mt-1">-</div></div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80"><div class="text-xs text-slate-500 font-medium">Batas Total Jam Kembali</div><div id="prevBatasKembali" class="text-base font-extrabold text-slate-900 mt-1">-</div></div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80"><div class="text-xs text-slate-500 font-medium">Estimasi Kembali ke Kantor</div><div id="prevEstKembali" class="text-base font-extrabold text-emerald-700 mt-1">-</div></div>
           </div>
         </div>
-
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-          <button type="submit"
-                  class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
+          <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
             Simpan & Kirim ke Google Sheet
           </button>
-
-          <button type="button" onclick="copyTripRowToClipboard()"
-                  class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"/>
-            </svg>
+          <button type="button" onclick="copyTripRowToClipboard()" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"/></svg>
             Salin Baris Siap Tempel (Ctrl+V)
           </button>
         </div>
       </form>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- TAB 4: UPDATE WAKTU TIBA / KEMBALI                                -->
-    <!-- ================================================================= -->
+    <!-- TAB 4 UPDATE -->
     <section id="panel-update" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
       <div class="border-b border-slate-100 pb-4">
         <h2 class="text-lg sm:text-xl font-bold text-slate-900">Update Waktu Tiba Bongkar / Kembali ke Kantor</h2>
         <p class="text-sm text-slate-500">Pilih No. PO untuk memperbarui jam aktual tiba bongkar atau jam kembali ke kantor, lalu simpan agar Dashboard KPI langsung terhitung ulang.</p>
       </div>
-
       <form id="formUpdateTrip" onsubmit="handleSaveUpdateTrip(event)" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="md:col-span-2">
-            <label for="updSelectPO" class="block text-sm font-semibold text-slate-700 mb-1.5">Pilih No. PO / Surat Jalan <span class="text-rose-500">*</span></label>
-            <select id="updSelectPO" required onchange="onUpdatePOChange()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold focus:border-blue-500 outline-none">
-            </select>
-          </div>
-
+          <div class="md:col-span-2"><label for="updSelectPO" class="block text-sm font-semibold text-slate-700 mb-1.5">Pilih No. PO / Surat Jalan <span class="text-rose-500">*</span></label><select id="updSelectPO" required onchange="onUpdatePOChange()" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold focus:border-blue-500 outline-none"></select></div>
           <div class="md:col-span-2 rounded-2xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div>
-              <span class="text-xs text-slate-500 block">Supir & Plat</span>
-              <span id="updInfoSupir" class="font-bold text-slate-900">-</span>
-            </div>
-            <div>
-              <span class="text-xs text-slate-500 block">Rute Pengiriman</span>
-              <span id="updInfoRute" class="font-bold text-slate-900">-</span>
-            </div>
-            <div>
-              <span class="text-xs text-slate-500 block">Waktu Berangkat</span>
-              <span id="updInfoBerangkat" class="font-bold text-blue-700">-</span>
-            </div>
-            <div>
-              <span class="text-xs text-slate-500 block">Target Bongkar / Kembali</span>
-              <span id="updInfoTarget" class="font-bold text-emerald-700">-</span>
-            </div>
+            <div><span class="text-xs text-slate-500 block">Supir & Plat</span><span id="updInfoSupir" class="font-bold text-slate-900">-</span></div>
+            <div><span class="text-xs text-slate-500 block">Rute Pengiriman</span><span id="updInfoRute" class="font-bold text-slate-900">-</span></div>
+            <div><span class="text-xs text-slate-500 block">Waktu Berangkat</span><span id="updInfoBerangkat" class="font-bold text-blue-700">-</span></div>
+            <div><span class="text-xs text-slate-500 block">Target Bongkar / Kembali</span><span id="updInfoTarget" class="font-bold text-emerald-700">-</span></div>
           </div>
-
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="updAktBongkar" class="block text-sm font-semibold text-slate-700">Aktual Tiba / Bongkar (Kolom J)</label>
               <button type="button" onclick="setNow('updAktBongkar', evaluateTripCompletion)" class="text-xs font-semibold text-blue-600 hover:underline">Isi Sekarang</button>
             </div>
-            <input type="datetime-local" id="updAktBongkar" onchange="evaluateTripCompletion()"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
+            <input type="datetime-local" id="updAktBongkar" onchange="evaluateTripCompletion()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
           </div>
-
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="updAktKembali" class="block text-sm font-semibold text-slate-700">Aktual Kembali ke Kantor (Kolom L)</label>
               <button type="button" onclick="setNow('updAktKembali', evaluateTripCompletion)" class="text-xs font-semibold text-blue-600 hover:underline">Isi Sekarang</button>
             </div>
-            <input type="datetime-local" id="updAktKembali" onchange="evaluateTripCompletion()"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
+            <input type="datetime-local" id="updAktKembali" onchange="evaluateTripCompletion()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
           </div>
-
-          <div>
-            <label for="updKondisi" class="block text-sm font-semibold text-slate-700 mb-1.5">Kondisi Kendaraan</label>
-            <input type="text" id="updKondisi" placeholder="Normal / Perlu servis..."
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" />
-          </div>
-
-          <div>
-            <label for="updKendala" class="block text-sm font-semibold text-slate-700 mb-1.5">Kendala Lapangan</label>
-            <input type="text" id="updKendala" placeholder="Catatan kendala jika ada"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" />
-          </div>
+          <div><label for="updKondisi" class="block text-sm font-semibold text-slate-700 mb-1.5">Kondisi Kendaraan</label><input type="text" id="updKondisi" placeholder="Normal / Perlu servis..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" /></div>
+          <div><label for="updKendala" class="block text-sm font-semibold text-slate-700 mb-1.5">Kendala Lapangan</label><input type="text" id="updKendala" placeholder="Catatan kendala jika ada" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" /></div>
         </div>
-
         <div class="rounded-2xl bg-slate-900 text-white p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Simulasi Status SLA & Skor KPI Trip</h3>
             <span class="text-xs text-slate-400">Bobot: 40% Bongkar • 35% Kembali • 25% WA</span>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="rounded-xl bg-white/10 p-3.5 border border-white/10">
-              <div class="text-xs text-slate-300">Status Bongkar Tujuan</div>
-              <div id="evalStatusBongkar" class="text-base font-extrabold mt-1 text-slate-200">Belum Bongkar</div>
-              <div id="evalDurasiBongkar" class="text-xs text-slate-400 mt-0.5">Durasi: -</div>
-            </div>
-
-            <div class="rounded-xl bg-white/10 p-3.5 border border-white/10">
-              <div class="text-xs text-slate-300">Status Kembali Kantor</div>
-              <div id="evalStatusKembali" class="text-base font-extrabold mt-1 text-slate-200">Belum Kembali</div>
-              <div id="evalDurasiKembali" class="text-xs text-slate-400 mt-0.5">Durasi: -</div>
-            </div>
-
-            <div class="rounded-xl bg-emerald-500/20 p-3.5 border border-emerald-400/30">
-              <div class="text-xs text-emerald-200">Proyeksi Skor KPI Trip</div>
-              <div id="evalSkorKPI" class="text-2xl font-extrabold mt-0.5 text-emerald-300">25,0 / 100</div>
-              <div id="evalPredikat" class="text-xs text-emerald-200/80 mt-0.5">Kepatuhan WA: 100%</div>
-            </div>
+            <div class="rounded-xl bg-white/10 p-3.5 border border-white/10"><div class="text-xs text-slate-300">Status Bongkar Tujuan</div><div id="evalStatusBongkar" class="text-base font-extrabold mt-1 text-slate-200">Belum Bongkar</div><div id="evalDurasiBongkar" class="text-xs text-slate-400 mt-0.5">Durasi: -</div></div>
+            <div class="rounded-xl bg-white/10 p-3.5 border border-white/10"><div class="text-xs text-slate-300">Status Kembali Kantor</div><div id="evalStatusKembali" class="text-base font-extrabold mt-1 text-slate-200">Belum Kembali</div><div id="evalDurasiKembali" class="text-xs text-slate-400 mt-0.5">Durasi: -</div></div>
+            <div class="rounded-xl bg-emerald-500/20 p-3.5 border border-emerald-400/30"><div class="text-xs text-emerald-200">Proyeksi Skor KPI Trip</div><div id="evalSkorKPI" class="text-2xl font-extrabold mt-0.5 text-emerald-300">25,0 / 100</div><div id="evalPredikat" class="text-xs text-emerald-200/80 mt-0.5">Kepatuhan WA: 100%</div></div>
           </div>
         </div>
-
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button type="submit"
-                  class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
-            </svg>
+          <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
             Simpan Perubahan ke Google Sheet
           </button>
-
-          <button type="button" onclick="copyUpdateTimestamps()"
-                  class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z"/>
-            </svg>
+          <button type="button" onclick="copyUpdateTimestamps()" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z"/></svg>
             Salin Waktu Siap Tempel
           </button>
         </div>
       </form>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- TAB 5: INPUT UPDATE LOKASI 6 JAM (LOG_UPDATE_LOKASI_6_JAM)        -->
-    <!-- ================================================================= -->
+    <!-- TAB 5 LOKASI -->
     <section id="panel-lokasi" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
       <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -980,29 +642,11 @@
           <button type="button" onclick="setNow('lokWaktu', evaluateSlotLokasi)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Gunakan Waktu Sekarang</button>
         </div>
       </div>
-
       <form id="formUpdateLokasi" onsubmit="handleSaveLokasi(event)" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label for="lokSelectPO" class="block text-sm font-semibold text-slate-700 mb-1.5">No. PO / Surat Jalan <span class="text-rose-500">*</span></label>
-            <select id="lokSelectPO" required onchange="onLokasiPOChange()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold focus:border-blue-500 outline-none">
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Supir & Rute Aktif (Otomatis)</label>
-            <div id="lokSupirDisplay" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-800">
-              -
-            </div>
-          </div>
-
-          <div>
-            <label for="lokWaktu" class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Lapor (Tanggal & Jam) <span class="text-rose-500">*</span></label>
-            <input type="datetime-local" id="lokWaktu" required onchange="evaluateSlotLokasi()"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
-          </div>
-
+          <div><label for="lokSelectPO" class="block text-sm font-semibold text-slate-700 mb-1.5">No. PO / Surat Jalan <span class="text-rose-500">*</span></label><select id="lokSelectPO" required onchange="onLokasiPOChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold focus:border-blue-500 outline-none"></select></div>
+          <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Supir & Rute Aktif (Otomatis)</label><div id="lokSupirDisplay" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-800">-</div></div>
+          <div><label for="lokWaktu" class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Lapor (Tanggal & Jam) <span class="text-rose-500">*</span></label><input type="datetime-local" id="lokWaktu" required onchange="evaluateSlotLokasi()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none" /></div>
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Jadwal Slot WA</label>
             <div id="lokSlotBadge" class="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm font-bold text-emerald-800 flex items-center justify-between">
@@ -1010,11 +654,9 @@
               <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-200/70">Slot 18:00</span>
             </div>
           </div>
-
           <div>
             <label for="lokTemplate" class="block text-sm font-semibold text-slate-700 mb-1.5">Pilih Cepat Titik Lokasi / Status</label>
-            <select id="lokTemplate" onchange="applyLokasiTemplate()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none">
+            <select id="lokTemplate" onchange="applyLokasiTemplate()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium focus:border-blue-500 outline-none">
               <option value="">-- Pilih template titik lokasi atau ketik manual --</option>
               <option value="Start Trip - Keluar Gudang Asal (Muatan aman)">Start Trip - Keluar Gudang Asal (Muatan aman)</option>
               <option value="Melintas Parepare (Perjalanan lancar)">Melintas Parepare (Perjalanan lancar)</option>
@@ -1029,107 +671,62 @@
               <option value="Perjalanan Kembali ke Hub">Perjalanan Kembali ke Hub</option>
             </select>
           </div>
-
-          <div>
-            <label for="lokKeterangan" class="block text-sm font-semibold text-slate-700 mb-1.5">Posisi / Titik Lokasi & Keterangan <span class="text-rose-500">*</span></label>
-            <input type="text" id="lokKeterangan" required placeholder="Contoh: Melintas Parepare (Perjalanan lancar)"
-                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" />
-          </div>
+          <div><label for="lokKeterangan" class="block text-sm font-semibold text-slate-700 mb-1.5">Posisi / Titik Lokasi & Keterangan <span class="text-rose-500">*</span></label><input type="text" id="lokKeterangan" required placeholder="Contoh: Melintas Parepare (Perjalanan lancar)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm focus:border-blue-500 outline-none" /></div>
         </div>
-
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Riwayat Update Lokasi PO Terpilih</div>
           <div id="lokRecentLogsBox" class="text-xs text-slate-600 space-y-1"></div>
         </div>
-
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button type="submit"
-                  class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
+          <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
             Simpan Log Lokasi ke Google Sheet
           </button>
-
-          <button type="button" onclick="copyLokasiRowToClipboard()"
-                  class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"/>
-            </svg>
+          <button type="button" onclick="copyLokasiRowToClipboard()" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"/></svg>
             Salin Baris Siap Tempel
           </button>
         </div>
       </form>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- TAB 6: KONEKSI GOOGLE SHEET (APPS SCRIPT 2 ARAH)                  -->
-    <!-- ================================================================= -->
+    <!-- TAB 6 KONEKSI -->
     <section id="panel-koneksi" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
       <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pengaturan Koneksi Google Sheet (2 Arah: Baca + Tulis)</h2>
           <p class="text-sm text-slate-500">Satu URL Web App untuk menghubungkan <strong>Dashboard KPI</strong>, <strong>Ceklis WAG</strong>, dan seluruh <strong>Form Input</strong>.</p>
         </div>
-        <span id="connPanelStatusPill" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800">
-          Status: Mode Snapshot Lokal
-        </span>
+        <span id="connPanelStatusPill" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800">Status: Mode Snapshot Lokal</span>
       </div>
-
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
-        <div class="mb-2">
-          <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1">API Key (opsional, sesuai Apps Script):</label>
-          <input type="password" id="apiKeyInput" placeholder="Kosongkan jika tidak dipakai"
-                 class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium focus:border-blue-500 outline-none" />
-        </div>
+        <div class="mb-2"><label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1">API Key (opsional, sesuai Apps Script):</label><input type="password" id="apiKeyInput" placeholder="Kosongkan jika tidak dipakai" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium focus:border-blue-500 outline-none" /></div>
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input type="url" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                 class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
-          <button type="button" onclick="saveAndSyncWebAppUrl()"
-                  class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
-            Simpan & Sinkronkan Data
-          </button>
-          <button type="button" onclick="testAppsScriptConnection()"
-                  class="px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
-            Uji Koneksi
-          </button>
-          <button type="button" onclick="resetToDefaultSnapshot()"
-                  class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
-            Reset Data Bawaan
-          </button>
+          <input type="url" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium focus:border-blue-500 outline-none" />
+          <button type="button" onclick="saveAndSyncWebAppUrl()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">Simpan & Sinkronkan Data</button>
+          <button type="button" onclick="testAppsScriptConnection()" class="px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">Uji Koneksi</button>
+          <button type="button" onclick="resetToDefaultSnapshot()" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">Reset Data Bawaan</button>
         </div>
-        <p id="connDetailMsg" class="text-xs text-slate-600">
-          Aplikasi sudah terisi otomatis dengan 11 trip, 15 supir, 18 rute SLA, dan ceklis WA. Tempel URL Apps Script untuk sinkronisasi live.
-        </p>
+        <p id="connDetailMsg" class="text-xs text-slate-600">Aplikasi sudah terisi otomatis dengan 11 trip, 15 supir, 18 rute SLA, dan ceklis WA. Tempel URL Apps Script untuk sinkronisasi live.</p>
       </div>
-
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold text-slate-800">Kode Lengkap Google Apps Script (<code class="text-xs">doGet</code> + <code class="text-xs">doPost</code>):</span>
-          <button type="button" onclick="copyAppsScriptCode()"
-                  class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-            Salin Kode Apps Script
-          </button>
+          <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Salin Kode Apps Script</button>
         </div>
         <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono max-h-[360px]"></pre>
       </div>
     </section>
 
-    <!-- ================================================================= -->
-    <!-- RIWAYAT INPUT SESI INI (SELALU TERSEDIA UNTUK SALIN CADANGAN)      -->
-    <!-- ================================================================= -->
+    <!-- RIWAYAT SESI -->
     <section id="globalSessionLogSection" class="glass-card rounded-2xl p-5 space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Riwayat Aktivitas Input Sesi Ini (<span id="sessionLogCount">0</span>)</h3>
           <p class="text-xs text-slate-500">Setiap input memperbarui Dashboard KPI & Ceklis WAG sekaligus menyediakan tombol <strong>Salin Baris</strong> cadangan.</p>
         </div>
-        <button type="button" onclick="clearSessionLogs()"
-                class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-          Bersihkan Riwayat
-        </button>
+        <button type="button" onclick="clearSessionLogs()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Bersihkan Riwayat</button>
       </div>
-
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
@@ -1151,10 +748,38 @@
 
   <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
 
+  <!-- MODAL RINGKASAN PER TRIP -->
+  <div id="tripSummaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto modal-overlay" onclick="if(event.target===this) closeTripSummary()">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl modal-content my-4 sm:my-8">
+      <div class="p-4 sm:p-6 border-b border-slate-200 flex items-start justify-between gap-3 bg-gradient-to-r from-slate-950 via-blue-950 to-emerald-950 text-white rounded-t-2xl">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Ringkasan Perjalanan</div>
+          <h3 id="tsmNoPO" class="text-lg sm:text-2xl font-extrabold tracking-tight mt-0.5 break-all">-</h3>
+          <p id="tsmSupir" class="text-xs sm:text-sm text-slate-300 mt-1">-</p>
+          <p id="tsmRute" class="text-xs text-emerald-300 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeTripSummary()" class="p-2 rounded-lg hover:bg-white/10 text-white shrink-0" title="Tutup (ESC)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 space-y-5">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Timeline Perjalanan</h4>
+          <div id="tsmTimeline" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Breakdown Skor KPI</h4>
+          <div id="tsmSkor" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Log Update Lokasi WA</h4>
+          <div id="tsmLogs" class="space-y-1.5 max-h-[280px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI KUNCI & DATA MASTER
-    // =========================================================================
     const STORAGE_KEYS = {
       WEBAPP_URL: "armada_v26_webapp_url",
       API_KEY: "armada_v26_api_key",
@@ -1164,15 +789,10 @@
       SESSION_CACHE: "armada_v26_session_cache",
       OVERRIDES_CACHE: "armada_v26_ceklis_overrides"
     };
-
     const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     const BULAN_SINGKAT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 
-    // === KONSTANTA KPI (Aturan perhitungan skor) ===
-    // Bobot: Bongkar 40, Kembali 35, WA 25
-    // Keterlambatan Bongkar/Kembali: -5 poin per jam, min 0
-    // WA slot ! (telat): -5 poin per jam dari 100, min 0
     const KPI_RULES = {
       WEIGHT_BONGKAR: 40,
       WEIGHT_KEMBALI: 35,
@@ -1199,9 +819,7 @@
       { nama: "Inhouse SPX 95", nopol: "B 9795 KEU", armada: "CDD Box", status: "Aktif" },
       { nama: "Inhouse SPX 02", nopol: "B 9802 KEU", armada: "CDD Box", status: "Aktif" }
     ];
-
     let MASTER_CLIENTS = ["SPX Express"];
-
     let MASTER_RUTE_SLA = [
       { client:"SPX Express", asal:"Makassar (Maros Hub)", tujuan:"DC Mamuju, Sulawesi Barat", bongkarJam:16, kembaliJam:44, jalur:"Makassar → Parepare → Majene → Mamuju" },
       { client:"SPX Express", asal:"Makassar (Maros Hub)", tujuan:"DC Mantikulore, Palu", bongkarJam:36, kembaliJam:84, jalur:"Makassar → Mamuju → Pasangkayu → Palu" },
@@ -1215,12 +833,8 @@
       { client:"SPX Express", asal:"Palopo (Sulsel)", tujuan:"DC Kadia, Kendari", bongkarJam:24, kembaliJam:60, jalur:"Palopo → Malili → Kolaka → Kendari" },
       { client:"SPX Express", asal:"Palopo (Sulsel)", tujuan:"DC Mamuju, Sulawesi Barat", bongkarJam:22, kembaliJam:54, jalur:"Palopo → Enrekang → Polewali → Mamuju" }
     ];
-
     let MASTER_HUBS = ["Makassar (Maros Hub)", "Palopo (Sulsel)"];
-    let MASTER_DESTINATIONS = [
-      "DC Dungingi, Gorontalo","DC Kalawat, Minahasa Utara","DC Mantikulore, Palu",
-      "DC Mamuju, Sulawesi Barat","DC Kadia, Kendari","DC Palopo, Sulawesi Selatan"
-    ];
+    let MASTER_DESTINATIONS = ["DC Dungingi, Gorontalo","DC Kalawat, Minahasa Utara","DC Mantikulore, Palu","DC Mamuju, Sulawesi Barat","DC Kadia, Kendari","DC Palopo, Sulawesi Selatan"];
 
     const INITIAL_TRIPS = [
       { noPO:"LT1QCA1S4COA1", supir:"Dali", nopol:"B 9808 KEU", client:"SPX Express", asal:"Makassar (Maros Hub)", tujuan:"DC Dungingi, Gorontalo", berangkat:"2026-12-10 12:00:00", aktBongkar:"", aktKembali:"", waPct:100, status:"Aktif" },
@@ -1274,10 +888,8 @@
     let currentWebAppUrl = '';
     let currentApiKey = '';
     let syncing = false;
+    let currentSummaryPO = null;
 
-    // =========================================================================
-    // 2. HELPER AMAN
-    // =========================================================================
     function safeStr(v, fb="") { if (v === undefined || v === null) return fb; return String(v).trim(); }
     function safeNum(v, fb=0) {
       if (v === undefined || v === null || v === "") return fb;
@@ -1318,77 +930,33 @@
       if (/(belum|menunggu|idle|tidak|n\/a|-)/i.test(str)) return 0;
       return fb;
     }
-    function toLocalInputStr(d) {
-      const pad = n => String(n).padStart(2,"0");
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-    function toSheetDateTimeStr(s) {
-      const v = safeStr(s);
-      if (!v) return "";
-      const c = v.replace("T"," ");
-      return c.length === 16 ? `${c}:00` : c;
-    }
+    function toLocalInputStr(d) { const pad = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+    function toSheetDateTimeStr(s) { const v = safeStr(s); if (!v) return ""; const c = v.replace("T"," "); return c.length === 16 ? `${c}:00` : c; }
     function toInputFromSheetStr(s) { return safeStr(s).replace(" ","T").slice(0,16); }
-    function formatDisplayDateTime(d) {
-      if (!d || isNaN(d.getTime())) return "-";
-      const pad = n => String(n).padStart(2,"0");
-      return `${pad(d.getDate())} ${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-    function formatTanggalIndonesia(iso) {
-      const s = safeStr(iso); if (!s) return "-";
-      const [y,m,d] = s.split("-").map(Number);
-      const dt = new Date(y, m-1, d);
-      if (isNaN(dt.getTime())) return s;
-      return `${HARI_ID[dt.getDay()]}, ${d} ${BULAN_ID[m-1]} ${y}`;
-    }
-    function formatJamMenit(jam) {
-      if (jam === null || jam === undefined || isNaN(jam)) return "-";
-      const totalMin = Math.round(jam * 60);
-      const h = Math.floor(totalMin / 60);
-      const m = totalMin % 60;
-      return `${h}j ${m}m`;
-    }
-    function formatTimeHHMM(d) {
-      if (!d || isNaN(d.getTime())) return '';
-      const pad = n => String(n).padStart(2,'0');
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-    function getPeriodeBulanTahun(s) {
-      const d = parseSafeDate(s);
-      if (!d) return "-";
-      return `${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
-    }
+    function formatDisplayDateTime(d) { if (!d || isNaN(d.getTime())) return "-"; const pad = n => String(n).padStart(2,"0"); return `${pad(d.getDate())} ${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+    function formatTanggalIndonesia(iso) { const s = safeStr(iso); if (!s) return "-"; const [y,m,d] = s.split("-").map(Number); const dt = new Date(y, m-1, d); if (isNaN(dt.getTime())) return s; return `${HARI_ID[dt.getDay()]}, ${d} ${BULAN_ID[m-1]} ${y}`; }
+    function formatJamMenit(jam) { if (jam === null || jam === undefined || isNaN(jam)) return "-"; const totalMin = Math.round(jam * 60); const h = Math.floor(totalMin / 60); const m = totalMin % 60; return `${h}j ${m}m`; }
+    function formatTimeHHMM(d) { if (!d || isNaN(d.getTime())) return ''; const pad = n => String(n).padStart(2,'0'); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+    function getPeriodeBulanTahun(s) { const d = parseSafeDate(s); if (!d) return "-"; return `${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`; }
     function getPredikat(skor) {
       if (skor >= 90) return { label:"Sangat Baik (A)", class:"bg-emerald-100 text-emerald-800", barClass:"bg-emerald-500" };
       if (skor >= 75) return { label:"Baik (B)", class:"bg-blue-100 text-blue-800", barClass:"bg-blue-500" };
       if (skor >= 60) return { label:"Cukup (C)", class:"bg-amber-100 text-amber-800", barClass:"bg-amber-500" };
       return { label:"Perlu Perbaikan (D)", class:"bg-rose-100 text-rose-800", barClass:"bg-rose-500" };
     }
-
-    function normalizeDriverRecord(d) {
-      if (!d || typeof d !== "object") return null;
-      const nama = safeStr(d.nama || d.nama_supir);
-      if (!nama) return null;
-      return { nama, kontak: safeStr(d.kontak), nopol: safeStr(d.nopol || d.no_polisi), armada: safeStr(d.armada), status: safeStr(d.status, "Aktif") };
-    }
+    function normalizeDriverRecord(d) { if (!d || typeof d !== "object") return null; const nama = safeStr(d.nama || d.nama_supir); if (!nama) return null; return { nama, kontak: safeStr(d.kontak), nopol: safeStr(d.nopol || d.no_polisi), armada: safeStr(d.armada), status: safeStr(d.status, "Aktif") }; }
     function normalizeRouteRecord(r) {
       if (!r || typeof r !== "object") return null;
-      const asal = safeStr(r.asal || r.gudang_asal);
-      const tujuan = safeStr(r.tujuan || r.gudang_tujuan);
-      if (!asal || !tujuan) return null;
+      const asal = safeStr(r.asal || r.gudang_asal); const tujuan = safeStr(r.tujuan || r.gudang_tujuan); if (!asal || !tujuan) return null;
       const bongkarJam = safeNum(r.sla_bongkar_jam !== undefined ? r.sla_bongkar_jam : r.bongkarJam);
       const kembaliJam = safeNum(r.sla_kembali_jam !== undefined ? r.sla_kembali_jam : r.kembaliJam);
       return { client: safeStr(r.client,"SPX Express"), asal, tujuan, provinsi: safeStr(r.provinsi), jarak_km: safeNum(r.jarak_km), bongkarJam, kembaliJam, sla_bongkar_jam: bongkarJam, sla_kembali_jam: kembaliJam, jalur: safeStr(r.jalur, `${asal} → ${tujuan}`) };
     }
     function normalizeTripRecord(t) {
       if (!t || typeof t !== "object") return null;
-      const noPO = safeStr(t.no_po || t.noPO);
-      if (!noPO) return null;
-      const supir = safeStr(t.nama_supir || t.supir);
-      const nopol = safeStr(t.no_polisi || t.nopol);
-      const client = safeStr(t.client, "SPX Express");
-      const asal = safeStr(t.gudang_asal || t.asal);
-      const tujuan = safeStr(t.gudang_tujuan || t.tujuan);
+      const noPO = safeStr(t.no_po || t.noPO); if (!noPO) return null;
+      const supir = safeStr(t.nama_supir || t.supir); const nopol = safeStr(t.no_polisi || t.nopol);
+      const client = safeStr(t.client, "SPX Express"); const asal = safeStr(t.gudang_asal || t.asal); const tujuan = safeStr(t.gudang_tujuan || t.tujuan);
       const berangkat = normalizeDateStr(t.waktu_berangkat !== undefined ? t.waktu_berangkat : t.berangkat);
       const aktBongkar = normalizeDateStr(t.aktual_bongkar !== undefined ? t.aktual_bongkar : (t.aktBongkar !== undefined ? t.aktBongkar : t.akBongkar));
       const aktKembali = normalizeDateStr(t.aktual_kembali !== undefined ? t.aktual_kembali : (t.aktKembali !== undefined ? t.aktKembali : t.akKembali));
@@ -1407,43 +975,30 @@
     }
     function normalizeLogRecord(l) {
       if (!l || typeof l !== "object") return null;
-      const noPO = safeStr(l.no_po || l.noPO);
-      if (!noPO) return null;
+      const noPO = safeStr(l.no_po || l.noPO); if (!noPO) return null;
       const supir = safeStr(l.nama_supir || l.supir);
       const waktu = normalizeDateStr(l.waktu_lapor !== undefined ? l.waktu_lapor : l.waktu);
       const status = safeStr(l.status_kepatuhan || l.status);
       return { row: safeNum(l.row), noPO, no_po: noPO, supir, nama_supir: supir, waktu, waktu_lapor: waktu, selisih_jam: safeStr(l.selisih_jam), status, status_kepatuhan: status, keterangan: safeStr(l.keterangan) };
     }
 
-    // =========================================================================
-    // 3. STORAGE
-    // =========================================================================
     function loadFromStorage() {
       try {
         currentWebAppUrl = localStorage.getItem(STORAGE_KEYS.WEBAPP_URL) || "";
         currentApiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
         isLiveConnected = !!currentWebAppUrl;
         const tripsCache = localStorage.getItem(STORAGE_KEYS.TRIPS_CACHE);
-        if (tripsCache) { allTrips = (JSON.parse(tripsCache) || []).map(normalizeTripRecord).filter(Boolean); }
-        else { allTrips = INITIAL_TRIPS.map(t => normalizeTripRecord(t)).filter(Boolean); }
-
+        if (tripsCache) allTrips = (JSON.parse(tripsCache) || []).map(normalizeTripRecord).filter(Boolean);
+        else allTrips = INITIAL_TRIPS.map(t => normalizeTripRecord(t)).filter(Boolean);
         const logsCache = localStorage.getItem(STORAGE_KEYS.LOGS_CACHE);
-        if (logsCache) { allLocationLogs = (JSON.parse(logsCache) || []).map(normalizeLogRecord).filter(Boolean); }
-        else { allLocationLogs = INITIAL_LOCATION_LOGS.map(normalizeLogRecord).filter(Boolean); }
-
+        if (logsCache) allLocationLogs = (JSON.parse(logsCache) || []).map(normalizeLogRecord).filter(Boolean);
+        else allLocationLogs = INITIAL_LOCATION_LOGS.map(normalizeLogRecord).filter(Boolean);
         const driversCache = localStorage.getItem(STORAGE_KEYS.DRIVERS_CACHE);
         if (driversCache) { const d = JSON.parse(driversCache); if (Array.isArray(d) && d.length) MASTER_DRIVERS = d.map(normalizeDriverRecord).filter(Boolean); }
-
         const sess = localStorage.getItem(STORAGE_KEYS.SESSION_CACHE);
         if (sess) sessionLogs = JSON.parse(sess) || [];
-
         const ov = localStorage.getItem(STORAGE_KEYS.OVERRIDES_CACHE);
-        if (ov) {
-          manualOverrides = JSON.parse(ov) || {};
-          Object.keys(manualOverrides).forEach(k => {
-            if (manualOverrides[k] === ' ') manualOverrides[k] = 'X';
-          });
-        }
+        if (ov) { manualOverrides = JSON.parse(ov) || {}; Object.keys(manualOverrides).forEach(k => { if (manualOverrides[k] === ' ') manualOverrides[k] = 'X'; }); }
       } catch (e) {
         console.warn("loadFromStorage error:", e);
         allTrips = INITIAL_TRIPS.map(normalizeTripRecord).filter(Boolean);
@@ -1460,51 +1015,26 @@
       } catch (e) { console.warn("persist error:", e); }
     }
 
-    // =========================================================================
-    // 4. TOAST / UI HELPERS
-    // =========================================================================
     function showToast(msg, type='info', ms=3500) {
-      const cont = document.getElementById('toastContainer');
-      if (!cont) return;
+      const cont = document.getElementById('toastContainer'); if (!cont) return;
       const colorMap = { success: 'bg-emerald-600 border-emerald-400', error: 'bg-rose-600 border-rose-400', info: 'bg-slate-900 border-slate-600', warn: 'bg-amber-500 border-amber-300 text-slate-900' };
       const el = document.createElement('div');
       el.className = `${colorMap[type] || colorMap.info} text-white px-4 py-2.5 rounded-xl shadow-2xl border text-sm font-semibold pointer-events-auto animate-[slideIn_.2s_ease-out]`;
-      el.setAttribute('role','status');
-      el.textContent = msg;
-      cont.appendChild(el);
-      setTimeout(() => {
-        el.style.transition = 'opacity .25s, transform .25s';
-        el.style.opacity = '0';
-        el.style.transform = 'translateX(20px)';
-        setTimeout(() => el.remove(), 260);
-      }, ms);
+      el.setAttribute('role','status'); el.textContent = msg; cont.appendChild(el);
+      setTimeout(() => { el.style.transition = 'opacity .25s, transform .25s'; el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; setTimeout(() => el.remove(), 260); }, ms);
     }
     function confirmAction(msg) { return window.confirm(msg); }
     function setButtonLoading(btn, loading, textLoading='Memproses...') {
       if (!btn) return;
-      if (loading) {
-        btn.dataset.originalHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<svg class="w-4 h-4 animate-spin inline" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg> ${textLoading}`;
-      } else {
-        btn.disabled = false;
-        if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
-      }
+      if (loading) { btn.dataset.originalHtml = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<svg class="w-4 h-4 animate-spin inline" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg> ${textLoading}`; }
+      else { btn.disabled = false; if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml; }
     }
 
-    // =========================================================================
-    // 5. API HANDLERS (JSONP + no-cors)
-    // =========================================================================
     function jsonpRequest(url, params, timeoutMs=15000) {
       return new Promise((resolve, reject) => {
-        const cbName = 'jsonp_cb_' + Math.random().toString(36).slice(2);
-        let script;
+        const cbName = 'jsonp_cb_' + Math.random().toString(36).slice(2); let script;
         const tid = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke Apps Script')); }, timeoutMs);
-        function cleanup() {
-          clearTimeout(tid);
-          if (window[cbName]) try { delete window[cbName]; } catch(e) { window[cbName] = undefined; }
-          if (script && script.parentNode) script.parentNode.removeChild(script);
-        }
+        function cleanup() { clearTimeout(tid); if (window[cbName]) try { delete window[cbName]; } catch(e) { window[cbName] = undefined; } if (script && script.parentNode) script.parentNode.removeChild(script); }
         window[cbName] = (data) => { cleanup(); resolve(data); };
         script = document.createElement('script');
         const qs = new URLSearchParams({ ...params, callback: cbName }).toString();
@@ -1513,9 +1043,7 @@
         document.body.appendChild(script);
       });
     }
-    async function postNoCors(url, payload) {
-      await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-    }
+    async function postNoCors(url, payload) { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); }
     function applyServerData(data) {
       if (!data || data.status !== 'ok') throw new Error(data && data.message ? data.message : 'Respons tidak valid');
       if (Array.isArray(data.trips)) allTrips = data.trips.map(normalizeTripRecord).filter(Boolean);
@@ -1527,27 +1055,17 @@
     }
     async function syncFromGoogleSheet(showToastOnSuccess=true) {
       if (!currentWebAppUrl) { showToast('URL Apps Script belum diatur. Menampilkan snapshot lokal.', 'warn'); return; }
-      if (syncing) return;
-      syncing = true;
+      if (syncing) return; syncing = true;
       const btns = document.querySelectorAll('[onclick*="syncFromGoogleSheet"]');
       btns.forEach(b => setButtonLoading(b, true, 'Sinkron...'));
       try {
         const data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
-        applyServerData(data);
-        isLiveConnected = true;
-        updateConnBadge(true);
-        populateAllDropdowns();
-        renderAll();
+        applyServerData(data); isLiveConnected = true; updateConnBadge(true); populateAllDropdowns(); renderAll();
         if (showToastOnSuccess) showToast('Data berhasil disinkronkan dari Google Sheet.', 'success');
       } catch (e) {
-        console.error(e);
-        isLiveConnected = false;
-        updateConnBadge(false);
+        console.error(e); isLiveConnected = false; updateConnBadge(false);
         showToast('Gagal sinkron: ' + e.message, 'error', 5000);
-      } finally {
-        syncing = false;
-        btns.forEach(b => setButtonLoading(b, false));
-      }
+      } finally { syncing = false; btns.forEach(b => setButtonLoading(b, false)); }
     }
     async function sendToServer(payload) {
       if (!currentWebAppUrl) return { status:'local', message:'Tersimpan lokal (belum terhubung Apps Script)' };
@@ -1556,30 +1074,18 @@
       await new Promise(r => setTimeout(r, 1200));
       try {
         const data = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
-        applyServerData(data);
-        renderAll();
-        populateAllDropdowns();
+        applyServerData(data); renderAll(); populateAllDropdowns();
         return { status: 'ok', message: 'Tersimpan ke Google Sheet' };
-      } catch (e) {
-        return { status: 'ok_local_warn', message: 'Terkirim (verifikasi manual disarankan): ' + e.message };
-      }
+      } catch (e) { return { status: 'ok_local_warn', message: 'Terkirim (verifikasi manual disarankan): ' + e.message }; }
     }
 
-    // =========================================================================
-    // 6. TAB SWITCHING & CALCULATIONS
-    // =========================================================================
     function switchMainTab(tab) {
       currentMainTab = tab;
       const tabs = ['dashboard','ceklis','trip','update','lokasi','koneksi'];
       tabs.forEach(t => {
-        const panel = document.getElementById('panel-' + t);
-        const btn = document.getElementById('tabBtn-' + t);
+        const panel = document.getElementById('panel-' + t); const btn = document.getElementById('tabBtn-' + t);
         if (panel) panel.classList.toggle('hidden', t !== tab);
-        if (btn) {
-          const active = t === tab;
-          btn.className = `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm transition ${active ? 'bg-white text-slate-900 shadow-md' : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'}`;
-          btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        }
+        if (btn) { const active = t === tab; btn.className = `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm transition ${active ? 'bg-white text-slate-900 shadow-md' : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'}`; btn.setAttribute('aria-selected', active ? 'true' : 'false'); }
       });
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'ceklis') renderCeklisWAG();
@@ -1600,161 +1106,69 @@
       if (view === 'tren') renderMonthlyTrend();
     }
 
-    function findRoute(asal, tujuan) {
-      return MASTER_RUTE_SLA.find(r => r.asal === asal && r.tujuan === tujuan) || null;
-    }
+    function findRoute(asal, tujuan) { return MASTER_RUTE_SLA.find(r => r.asal === asal && r.tujuan === tujuan) || null; }
 
-    // =========================================================================
-    // KPI: FUNGSI PENILAIAN KONTINU (BARU)
-    // =========================================================================
-    /**
-     * Menghitung skor WA 6 Jam (0–100) untuk satu trip.
-     * Aturan:
-     *   - Slot ✓ (lapor dalam jendela ±1 jam) → 100 poin
-     *   - Slot ! (lapor setelah jendela) → max(0, 100 − 5×jam_telat)
-     *   - Slot X (lewat batas, tidak ada lapor) → 0 poin
-     *   - Slot - (netral) → tidak dihitung (di luar penyebut)
-     *   - Slot dihitung HANYA setelah jatuh tempo lewat (wEnd < now)
-     *   - Slot setelah aktual_kembali tercatat → netral
-     *   - Slot sebelum supir berangkat → netral
-     * Mengembalikan null jika tidak ada slot yang "expected".
-     */
     function computeSkorWA(trip, nowDate) {
       nowDate = nowDate || new Date();
       const tBerangkat = parseSafeDate(trip.berangkat);
       const tKembali = parseSafeDate(trip.aktKembali);
       if (!tBerangkat) return null;
-
       const logs = allLocationLogs.filter(l => l.noPO === trip.noPO);
       const slots = KPI_RULES.WA_SLOTS;
       let totalPoin = 0, totalSlot = 0;
-
       const startDay = new Date(tBerangkat); startDay.setHours(0,0,0,0);
       const endBoundary = (tKembali && tKembali < nowDate) ? tKembali : nowDate;
       const lastDay = new Date(endBoundary); lastDay.setHours(23,59,59,0);
-
-      let safety = 0;
-      const cur = new Date(startDay);
+      let safety = 0; const cur = new Date(startDay);
       while (cur <= lastDay && safety < 60) {
         safety++;
         for (let i = 0; i < slots.length; i++) {
-          const slot = slots[i];
-          const [h, m] = slot.split(':').map(Number);
+          const slot = slots[i]; const [h, m] = slot.split(':').map(Number);
           const wStart = new Date(cur); wStart.setHours(h - 1, 0, 0, 0);
           const wEnd   = new Date(cur); wEnd.setHours(h + 1, m, 0, 0);
-
-          // Syarat "expected": sudah jatuh tempo, supir sudah berangkat, belum kembali
           if (nowDate <= wEnd) continue;
           if (tBerangkat > wEnd) continue;
           if (tKembali && tKembali < wEnd) continue;
-
           totalSlot++;
-
-          // Cari log dalam jendela ✓
-          const logIn = logs.find(l => {
-            const d = parseSafeDate(l.waktu);
-            return d && d >= wStart && d <= wEnd;
-          });
+          const logIn = logs.find(l => { const d = parseSafeDate(l.waktu); return d && d >= wStart && d <= wEnd; });
           if (logIn) { totalPoin += 100; continue; }
-
-          // Cari log telat (!) sebelum slot berikutnya
           let extEnd;
-          if (i < slots.length - 1) {
-            const [nh] = slots[i + 1].split(':').map(Number);
-            extEnd = new Date(cur); extEnd.setHours(nh - 1, 0, 0, 0);
-          } else {
-            extEnd = new Date(cur); extEnd.setHours(23, 59, 59, 0);
-          }
-          const logLate = logs.find(l => {
-            const d = parseSafeDate(l.waktu);
-            return d && d > wEnd && d < extEnd;
-          });
-          if (logLate) {
-            const jamTelat = (parseSafeDate(logLate.waktu) - wEnd) / 36e5;
-            totalPoin += Math.max(0, 100 - KPI_RULES.PENALTY_PER_HOUR * jamTelat);
-            continue;
-          }
-          // Tidak ada log → X (0 poin, tidak tambah apa-apa)
+          if (i < slots.length - 1) { const [nh] = slots[i + 1].split(':').map(Number); extEnd = new Date(cur); extEnd.setHours(nh - 1, 0, 0, 0); }
+          else { extEnd = new Date(cur); extEnd.setHours(23, 59, 59, 0); }
+          const logLate = logs.find(l => { const d = parseSafeDate(l.waktu); return d && d > wEnd && d < extEnd; });
+          if (logLate) { const jamTelat = (parseSafeDate(logLate.waktu) - wEnd) / 36e5; totalPoin += Math.max(0, 100 - KPI_RULES.PENALTY_PER_HOUR * jamTelat); continue; }
         }
         cur.setDate(cur.getDate() + 1);
       }
-
       return totalSlot > 0 ? totalPoin / totalSlot : null;
     }
 
-    /**
-     * Menghitung seluruh komponen KPI untuk satu trip.
-     * Aturan:
-     *   - Bongkar: skor = max(0, 100 − 5×delay_jam). Jika belum jatuh tempo → null.
-     *   - Kembali: sama seperti Bongkar pakai SLA kembali.
-     *   - WA: dari computeSkorWA (null jika tidak ada slot expected).
-     *   - Skor Trip: rata-rata berbobot dari komponen non-null (40/35/25).
-     *     Jika semua komponen null → skor = null.
-     */
     function computeTripStatus(trip, nowDate) {
       nowDate = nowDate || new Date();
       const route = findRoute(trip.asal, trip.tujuan);
       const tBerangkat = parseSafeDate(trip.berangkat);
       const tBongkar = parseSafeDate(trip.aktBongkar);
       const tKembali = parseSafeDate(trip.aktKembali);
-
-      // === BONGKAR ===
       let skorBongkar = null, delayBongkar = 0, bongkarOnTime = null, bongkarHours = null;
       if (route && tBerangkat && route.bongkarJam != null) {
         const jatuhTempoB = new Date(tBerangkat.getTime() + route.bongkarJam * 36e5);
-        if (tBongkar) {
-          bongkarHours = (tBongkar - tBerangkat) / 36e5;
-          delayBongkar = Math.max(0, bongkarHours - route.bongkarJam);
-          skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR);
-          bongkarOnTime = delayBongkar === 0;
-        } else if (nowDate > jatuhTempoB) {
-          bongkarHours = (nowDate - tBerangkat) / 36e5;
-          delayBongkar = (nowDate - jatuhTempoB) / 36e5;
-          skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR);
-          bongkarOnTime = false;
-        }
+        if (tBongkar) { bongkarHours = (tBongkar - tBerangkat) / 36e5; delayBongkar = Math.max(0, bongkarHours - route.bongkarJam); skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR); bongkarOnTime = delayBongkar === 0; }
+        else if (nowDate > jatuhTempoB) { bongkarHours = (nowDate - tBerangkat) / 36e5; delayBongkar = (nowDate - jatuhTempoB) / 36e5; skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR); bongkarOnTime = false; }
       }
-
-      // === KEMBALI ===
       let skorKembali = null, delayKembali = 0, kembaliOnTime = null, kembaliHours = null;
       if (route && tBerangkat && route.kembaliJam != null) {
         const jatuhTempoK = new Date(tBerangkat.getTime() + route.kembaliJam * 36e5);
-        if (tKembali) {
-          kembaliHours = (tKembali - tBerangkat) / 36e5;
-          delayKembali = Math.max(0, kembaliHours - route.kembaliJam);
-          skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR);
-          kembaliOnTime = delayKembali === 0;
-        } else if (nowDate > jatuhTempoK) {
-          kembaliHours = (nowDate - tBerangkat) / 36e5;
-          delayKembali = (nowDate - jatuhTempoK) / 36e5;
-          skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR);
-          kembaliOnTime = false;
-        }
+        if (tKembali) { kembaliHours = (tKembali - tBerangkat) / 36e5; delayKembali = Math.max(0, kembaliHours - route.kembaliJam); skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR); kembaliOnTime = delayKembali === 0; }
+        else if (nowDate > jatuhTempoK) { kembaliHours = (nowDate - tBerangkat) / 36e5; delayKembali = (nowDate - jatuhTempoK) / 36e5; skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR); kembaliOnTime = false; }
       }
-
-      // === WA 6 JAM ===
       const skorWA = computeSkorWA(trip, nowDate);
-
-      // === GABUNGAN BERBOBOT (hanya komponen non-null) ===
       const komp = [];
       if (skorBongkar != null) komp.push({ skor: skorBongkar, bobot: KPI_RULES.WEIGHT_BONGKAR });
       if (skorKembali != null) komp.push({ skor: skorKembali, bobot: KPI_RULES.WEIGHT_KEMBALI });
       if (skorWA != null)      komp.push({ skor: skorWA,      bobot: KPI_RULES.WEIGHT_WA });
-
       const totalBobot = komp.reduce((s, k) => s + k.bobot, 0);
-      const skor = totalBobot > 0
-        ? komp.reduce((s, k) => s + k.skor * k.bobot, 0) / totalBobot
-        : null;
-
-      return {
-        route,
-        bongkarJam: route ? route.bongkarJam : null,
-        kembaliJam: route ? route.kembaliJam : null,
-        bongkarHours, kembaliHours,
-        delayBongkar, delayKembali,
-        bongkarOnTime, kembaliOnTime,
-        skorBongkar, skorKembali, skorWA, skor
-      };
+      const skor = totalBobot > 0 ? komp.reduce((s, k) => s + k.skor * k.bobot, 0) / totalBobot : null;
+      return { route, bongkarJam: route ? route.bongkarJam : null, kembaliJam: route ? route.kembaliJam : null, bongkarHours, kembaliHours, delayBongkar, delayKembali, bongkarOnTime, kembaliOnTime, skorBongkar, skorKembali, skorWA, skor };
     }
 
     function getFilteredTrips() {
@@ -1771,9 +1185,6 @@
       });
     }
 
-    // =========================================================================
-    // 7. RENDER DASHBOARD
-    // =========================================================================
     function renderDashboard() { applyDashboardFilters(); }
     function applyDashboardFilters() {
       updateKPICards();
@@ -1782,52 +1193,32 @@
       if (currentDashSubView === 'tren') renderMonthlyTrend();
     }
     function updateKPICards() {
-      const trips = getFilteredTrips();
-      const total = trips.length;
+      const trips = getFilteredTrips(); const total = trips.length;
       const selesai = trips.filter(t => t.status === 'Selesai').length;
       const aktif = trips.filter(t => t.status === 'Aktif').length;
       document.getElementById('kpiTotalTrip').textContent = total;
       document.getElementById('kpiSelesaiCount').textContent = selesai;
       document.getElementById('kpiAktifCount').textContent = aktif;
-
       const now = new Date();
-      // Skor Bongkar (rata-rata 0-100 dari trip yang sudah jatuh tempo / sudah bongkar)
       const bongkarEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorBongkar != null);
-      const avgBongkar = bongkarEligible.length
-        ? bongkarEligible.reduce((sum, x) => sum + x.s.skorBongkar, 0) / bongkarEligible.length
-        : 0;
+      const avgBongkar = bongkarEligible.length ? bongkarEligible.reduce((sum, x) => sum + x.s.skorBongkar, 0) / bongkarEligible.length : 0;
       document.getElementById('kpiOnTimeBongkar').textContent = fmtNum(avgBongkar, 1);
       document.getElementById('barOnTimeBongkar').style.width = avgBongkar + '%';
       const bOnTime = bongkarEligible.filter(x => x.s.bongkarOnTime).length;
-      document.getElementById('subOnTimeBongkar').textContent =
-        `${bOnTime} dari ${bongkarEligible.length} trip on-time · skor rata-rata (0–100)`;
-
-      // Skor Kembali
+      document.getElementById('subOnTimeBongkar').textContent = `${bOnTime} dari ${bongkarEligible.length} trip on-time · skor rata-rata (0–100)`;
       const kembaliEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorKembali != null);
-      const avgKembali = kembaliEligible.length
-        ? kembaliEligible.reduce((sum, x) => sum + x.s.skorKembali, 0) / kembaliEligible.length
-        : 0;
+      const avgKembali = kembaliEligible.length ? kembaliEligible.reduce((sum, x) => sum + x.s.skorKembali, 0) / kembaliEligible.length : 0;
       document.getElementById('kpiOnTimeKembali').textContent = fmtNum(avgKembali, 1);
       document.getElementById('barOnTimeKembali').style.width = avgKembali + '%';
       const kOnTime = kembaliEligible.filter(x => x.s.kembaliOnTime).length;
-      document.getElementById('subOnTimeKembali').textContent =
-        `${kOnTime} dari ${kembaliEligible.length} trip on-time · skor rata-rata (0–100)`;
-
-      // Skor WA 6 Jam
+      document.getElementById('subOnTimeKembali').textContent = `${kOnTime} dari ${kembaliEligible.length} trip on-time · skor rata-rata (0–100)`;
       const waEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorWA != null);
-      const avgWA = waEligible.length
-        ? waEligible.reduce((sum, x) => sum + x.s.skorWA, 0) / waEligible.length
-        : 0;
+      const avgWA = waEligible.length ? waEligible.reduce((sum, x) => sum + x.s.skorWA, 0) / waEligible.length : 0;
       document.getElementById('kpiKepatuhanWA').textContent = fmtNum(avgWA, 1);
       document.getElementById('barKepatuhanWA').style.width = avgWA + '%';
-      document.getElementById('subKepatuhanWA').textContent =
-        `Skor kepatuhan WA (0–100) dari ${waEligible.length} trip`;
-
-      // Skor Akhir KPI
+      document.getElementById('subKepatuhanWA').textContent = `Skor kepatuhan WA (0–100) dari ${waEligible.length} trip`;
       const scored = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
-      const avgSkor = scored.length
-        ? scored.reduce((sum, x) => sum + x.s.skor, 0) / scored.length
-        : 0;
+      const avgSkor = scored.length ? scored.reduce((sum, x) => sum + x.s.skor, 0) / scored.length : 0;
       const predikat = getPredikat(avgSkor);
       document.getElementById('kpiSkorAkhir').textContent = fmtNum(avgSkor, 1);
       const pred = document.getElementById('kpiPredikatBadge');
@@ -1836,17 +1227,12 @@
     }
 
     function renderDriverRanking() {
-      const tbody = document.getElementById('driverRankingBody');
-      if (!tbody) return;
-      const now = new Date();
-      const trips = getFilteredTrips();
-      const byDriver = {};
-      MASTER_DRIVERS.forEach(d => byDriver[d.nama] = []);
+      const tbody = document.getElementById('driverRankingBody'); if (!tbody) return;
+      const now = new Date(); const trips = getFilteredTrips();
+      const byDriver = {}; MASTER_DRIVERS.forEach(d => byDriver[d.nama] = []);
       trips.forEach(t => { const k = t.supir || '(Tanpa Nama)'; if (!byDriver[k]) byDriver[k] = []; byDriver[k].push(t); });
-
       const rows = Object.entries(byDriver).map(([nama, tr]) => {
         const meta = MASTER_DRIVERS.find(d => d.nama === nama) || {};
-        // Trip "scored" = yang punya minimal 1 komponen bisa dinilai
         const scored = tr.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
         let sumSkor = 0, sumB = 0, sumK = 0, sumWA = 0, nB = 0, nK = 0, nWA = 0, oB = 0, oK = 0;
         scored.forEach(({ t, s }) => {
@@ -1856,15 +1242,8 @@
           if (s.skorWA != null) { sumWA += s.skorWA; nWA++; }
         });
         const n = scored.length || 1;
-        return {
-          nama, nopol: meta.nopol || '-', trips: tr.length,
-          avgSkor: sumSkor / n,
-          avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0,
-          avgWA: nWA ? sumWA / nWA : 0,
-          pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0
-        };
+        return { nama, nopol: meta.nopol || '-', trips: tr.length, avgSkor: sumSkor / n, avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0, avgWA: nWA ? sumWA / nWA : 0, pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0 };
       }).sort((a,b) => b.avgSkor - a.avgSkor);
-
       if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11" class="py-8 px-3 text-center text-slate-400">Belum ada supir terdaftar.</td></tr>`; return; }
       tbody.innerHTML = rows.map((r,i) => {
         const p = getPredikat(r.avgSkor);
@@ -1891,25 +1270,19 @@
       const trips = allTrips.filter(t => t.supir === nama);
       document.getElementById('detailDriverName').textContent = nama;
       document.getElementById('detailDriverMeta').textContent = `${meta.nopol || '-'} • ${meta.armada || '-'} • ${trips.length} trip`;
-
       const now = new Date();
       const scored = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
       let sumB=0, nB=0, sumK=0, nK=0, sumWA=0, nWA=0;
-      scored.forEach(({ t, s }) => {
-        if (s.skorBongkar != null) { sumB += s.skorBongkar; nB++; }
-        if (s.skorKembali != null) { sumK += s.skorKembali; nK++; }
-        if (s.skorWA != null)      { sumWA += s.skorWA;     nWA++; }
-      });
+      scored.forEach(({ t, s }) => { if (s.skorBongkar != null) { sumB += s.skorBongkar; nB++; } if (s.skorKembali != null) { sumK += s.skorKembali; nK++; } if (s.skorWA != null) { sumWA += s.skorWA; nWA++; } });
       document.getElementById('detailScoreBongkar').textContent = nB ? fmtNum(sumB/nB, 1) : '-';
       document.getElementById('detailScoreKembali').textContent = nK ? fmtNum(sumK/nK, 1) : '-';
       document.getElementById('detailScoreWA').textContent = nWA ? fmtNum(sumWA/nWA, 1) : '-';
-
       const list = document.getElementById('detailDriverTripsList');
       if (!trips.length) { list.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Belum ada trip.</div>`; }
       else {
         list.innerHTML = trips.map(t => {
           const s = computeTripStatus(t, now);
-          return `<div class="rounded-xl border border-slate-200 p-2.5 hover:bg-slate-50">
+          return `<div class="rounded-xl border border-slate-200 p-2.5 hover:bg-purple-50 cursor-pointer transition" onclick="openTripSummary('${escapeJS(t.noPO)}')" title="Klik untuk ringkasan lengkap">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.noPO)}</div>
@@ -1934,13 +1307,11 @@
       selectedDriverName = null;
       document.getElementById('driverDetailDrawer').classList.add('hidden');
       const col = document.getElementById('driverTableCol');
-      col.classList.remove('lg:col-span-7');
-      col.classList.add('lg:col-span-12');
+      col.classList.remove('lg:col-span-7'); col.classList.add('lg:col-span-12');
     }
 
     function renderTripDetailTable() {
-      const tbody = document.getElementById('tripDetailTableBody');
-      if (!tbody) return;
+      const tbody = document.getElementById('tripDetailTableBody'); if (!tbody) return;
       const now = new Date();
       const q = safeStr(document.getElementById('tripSearchInput')?.value, '').toLowerCase();
       let trips = getFilteredTrips();
@@ -1964,6 +1335,7 @@
               <button type="button" onclick="quickAction('update','${escapeJS(t.noPO)}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold" title="Update jam">Jam</button>
               <button type="button" onclick="quickAction('lokasi','${escapeJS(t.noPO)}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-bold" title="Log WA">WA</button>
               <button type="button" onclick="quickAction('ceklis','${escapeJS(t.supir)}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold" title="Ceklis WAG">WAG</button>
+              <button type="button" onclick="openTripSummary('${escapeJS(t.noPO)}')" class="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[10px] font-bold" title="Ringkasan Lengkap">Detail</button>
             </div>
           </td>
         </tr>`;
@@ -1976,11 +1348,9 @@
     }
 
     function renderMonthlyTrend() {
-      const tbody = document.getElementById('monthlyTrendBody');
-      if (!tbody) return;
+      const tbody = document.getElementById('monthlyTrendBody'); if (!tbody) return;
       const now = new Date();
-      const groups = {};
-      getFilteredTrips().forEach(t => { const p = t.periode || '-'; if (!groups[p]) groups[p] = []; groups[p].push(t); });
+      const groups = {}; getFilteredTrips().forEach(t => { const p = t.periode || '-'; if (!groups[p]) groups[p] = []; groups[p].push(t); });
       const entries = Object.entries(groups).sort();
       if (!entries.length) { tbody.innerHTML = `<tr><td colspan="9" class="py-8 px-3 text-center text-slate-400">Belum ada data periode.</td></tr>`; return; }
       tbody.innerHTML = entries.map(([periode, trips]) => {
@@ -2011,80 +1381,37 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 8. CEKLIS WAG — TAMPILAN SLOT (UNCHANGED LOGIC, DENGAN NETRAL SETELAH KEMBALI)
-    // =========================================================================
     function getSlotStatusForTrip(trip, dateStr) {
       const slots = KPI_RULES.WA_SLOTS;
-      const dayStart = new Date(dateStr + 'T00:00:00');
-      const dayEnd   = new Date(dateStr + 'T23:59:59');
+      const dayStart = new Date(dateStr + 'T00:00:00'); const dayEnd = new Date(dateStr + 'T23:59:59');
       const now = new Date();
       const logs = allLocationLogs.filter(l => l.noPO === trip.noPO);
       const tBerangkat = parseSafeDate(trip.berangkat);
       const tKembali = parseSafeDate(trip.aktKembali);
       const result = {};
-
       slots.forEach((slot, i) => {
         const [h, m] = slot.split(':').map(Number);
         const wStart = new Date(dayStart); wStart.setHours(h - 1, 0, 0, 0);
-        const wEnd   = new Date(dayStart); wEnd.setHours(h + 1, m, 0, 0);
+        const wEnd = new Date(dayStart); wEnd.setHours(h + 1, m, 0, 0);
         const key = `${trip.noPO}_${dateStr}_${slot}`;
-
         let extEnd;
-        if (i < slots.length - 1) {
-          const [nh] = slots[i + 1].split(':').map(Number);
-          extEnd = new Date(dayStart); extEnd.setHours(nh - 1, 0, 0, 0);
-        } else {
-          extEnd = new Date(dayEnd);
-        }
-
-        const logInWindow = logs.find(l => {
-          const d = parseSafeDate(l.waktu);
-          return d && d >= wStart && d <= wEnd;
-        });
-        const logLate = !logInWindow && logs.find(l => {
-          const d = parseSafeDate(l.waktu);
-          return d && d > wEnd && d < extEnd;
-        });
-
+        if (i < slots.length - 1) { const [nh] = slots[i + 1].split(':').map(Number); extEnd = new Date(dayStart); extEnd.setHours(nh - 1, 0, 0, 0); }
+        else { extEnd = new Date(dayEnd); }
+        const logInWindow = logs.find(l => { const d = parseSafeDate(l.waktu); return d && d >= wStart && d <= wEnd; });
+        const logLate = !logInWindow && logs.find(l => { const d = parseSafeDate(l.waktu); return d && d > wEnd && d < extEnd; });
         if (manualOverrides[key] !== undefined) {
-          const ov = manualOverrides[key];
-          let time = '';
+          const ov = manualOverrides[key]; let time = '';
           if (ov === '✓' && logInWindow) time = formatTimeHHMM(parseSafeDate(logInWindow.waktu));
-          else if (ov === '!' && (logLate || logInWindow)) {
-            const lg = logLate || logInWindow;
-            time = formatTimeHHMM(parseSafeDate(lg.waktu));
-          }
-          result[slot] = { status: ov, time };
-          return;
+          else if (ov === '!' && (logLate || logInWindow)) { const lg = logLate || logInWindow; time = formatTimeHHMM(parseSafeDate(lg.waktu)); }
+          result[slot] = { status: ov, time }; return;
         }
-
-        if (tBerangkat && tBerangkat > wEnd) {
-          result[slot] = { status: '-', time: '' };
-          return;
-        }
-        // Supir sudah kembali sebelum jendela berakhir → netral
-        if (tKembali && tKembali < wEnd) {
-          result[slot] = { status: '-', time: '' };
-          return;
-        }
-
-        if (logInWindow) {
-          result[slot] = { status: '✓', time: formatTimeHHMM(parseSafeDate(logInWindow.waktu)) };
-          return;
-        }
-        if (logLate) {
-          result[slot] = { status: '!', time: formatTimeHHMM(parseSafeDate(logLate.waktu)) };
-          return;
-        }
-
-        if (now > wEnd) {
-          result[slot] = { status: 'X', time: '' };
-        } else {
-          result[slot] = { status: '-', time: '' };
-        }
+        if (tBerangkat && tBerangkat > wEnd) { result[slot] = { status: '-', time: '' }; return; }
+        if (tKembali && tKembali < wEnd) { result[slot] = { status: '-', time: '' }; return; }
+        if (logInWindow) { result[slot] = { status: '✓', time: formatTimeHHMM(parseSafeDate(logInWindow.waktu)) }; return; }
+        if (logLate) { result[slot] = { status: '!', time: formatTimeHHMM(parseSafeDate(logLate.waktu)) }; return; }
+        if (now > wEnd) result[slot] = { status: 'X', time: '' };
+        else result[slot] = { status: '-', time: '' };
       });
-
       return result;
     }
 
@@ -2093,47 +1420,33 @@
       const dateStr = safeStr(dateInput?.value) || new Date().toISOString().slice(0,10);
       const filterMode = document.getElementById('rosterFilterSelect')?.value || 'ALL';
       const highlightSlot = document.getElementById('slotHighlightSelect')?.value || 'ALL';
-
       document.getElementById('cardDateSubtitle').textContent = 'Tanggal Pantauan: ' + formatTanggalIndonesia(dateStr);
       document.getElementById('cardFooterTimestamp').textContent = 'Dipantau: ' + formatDisplayDateTime(new Date()) + ' WITA';
-
       ['08:00','13:00','18:00'].forEach(s => {
-        const th = document.getElementById('th-' + s);
-        if (!th) return;
+        const th = document.getElementById('th-' + s); if (!th) return;
         th.className = `py-2.5 px-1.5 sm:px-2.5 text-center ${highlightSlot===s || highlightSlot==='ALL' ? 'bg-emerald-700' : ''}`;
       });
-
       const activeTrips = allTrips.filter(t => t.status === 'Aktif');
       const activeDriverNames = new Set(activeTrips.map(t => t.supir));
       let drivers = MASTER_DRIVERS.slice();
       if (filterMode === 'ACTIVE_ONLY') drivers = drivers.filter(d => activeDriverNames.has(d.nama));
-
-      const tbody = document.getElementById('checklistTableBody');
-      if (!tbody) return;
+      const tbody = document.getElementById('checklistTableBody'); if (!tbody) return;
       if (!drivers.length) { tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">Tidak ada armada aktif.</td></tr>`; return; }
-
       let totalActive = 0, totalSlotsMet = 0, totalSlotsExpected = 0;
       const rowsHtml = drivers.map((d, idx) => {
         const trip = activeTrips.find(t => t.supir === d.nama) || null;
         if (trip) totalActive++;
         let slotCells = '';
-
         if (trip) {
           const st = getSlotStatusForTrip(trip, dateStr);
           ['08:00','13:00','18:00'].forEach(s => {
-            const slotData = st[s];
-            const status = slotData.status;
+            const slotData = st[s]; const status = slotData.status;
             if (status !== '-') totalSlotsExpected++;
             if (status === '✓') totalSlotsMet++;
-
             const key = `${trip.noPO}_${dateStr}_${s}`;
-            const cls = status === '✓' ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                      : status === '!' ? 'bg-amber-50 text-amber-800 border-amber-300'
-                      : status === 'X' ? 'bg-rose-50 text-rose-800 border-rose-300'
-                      : 'bg-slate-100 text-slate-500 border-slate-300';
+            const cls = status === '✓' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : status === '!' ? 'bg-amber-50 text-amber-800 border-amber-300' : status === 'X' ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-slate-100 text-slate-500 border-slate-300';
             const hi = highlightSlot===s || highlightSlot==='ALL' ? 'ring-1 ring-emerald-300' : '';
             const timeHtml = slotData.time ? `<span class="text-[9px] font-bold text-slate-600 leading-none mt-0.5 whitespace-nowrap">${slotData.time}</span>` : '';
-
             slotCells += `<td class="py-2 px-1 text-center align-middle">
               <button type="button" onclick="cycleSlotOverride('${escapeJS(key)}')" class="slot-btn inline-flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1.5 py-1 rounded-lg border font-black text-base leading-none ${cls} ${hi}">
                 <span>${status}</span>
@@ -2143,12 +1456,9 @@
           });
         } else {
           ['08:00','13:00','18:00'].forEach(() => {
-            slotCells += `<td class="py-2 px-1 text-center align-middle">
-              <span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-black text-base leading-none">-</span>
-            </td>`;
+            slotCells += `<td class="py-2 px-1 text-center align-middle"><span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-black text-base leading-none">-</span></td>`;
           });
         }
-
         return `<tr class="hover:bg-slate-50">
           <td class="py-2 px-2 text-center text-xs font-bold text-slate-500">${idx+1}</td>
           <td class="py-2 px-2"><div class="text-xs font-bold text-slate-900">${escapeHtml(d.nama)}</div><div class="text-[10px] text-slate-500">${escapeHtml(d.nopol)}</div></td>
@@ -2158,7 +1468,6 @@
         </tr>`;
       }).join('');
       tbody.innerHTML = rowsHtml;
-
       const idle = MASTER_DRIVERS.length - activeTrips.length;
       document.getElementById('statSupirAktif').textContent = activeTrips.length + ' Supir';
       document.getElementById('statSlotTerpenuhi').textContent = totalSlotsMet + ' / ' + totalSlotsExpected;
@@ -2169,73 +1478,40 @@
     }
 
     function cycleSlotOverride(key) {
-      const cur = manualOverrides[key];
-      let next;
+      const cur = manualOverrides[key]; let next;
       if (cur === undefined) next = '✓';
       else if (cur === '✓') next = '!';
       else if (cur === '!') next = 'X';
       else if (cur === 'X') next = '-';
       else if (cur === '-') next = undefined;
       else next = '✓';
-
-      if (next === undefined) delete manualOverrides[key];
-      else manualOverrides[key] = next;
-      persist();
-      renderCeklisWAG();
+      if (next === undefined) delete manualOverrides[key]; else manualOverrides[key] = next;
+      persist(); renderCeklisWAG();
     }
     function resetManualChecklistOverrides() {
       if (!Object.keys(manualOverrides).length) { showToast('Tidak ada perubahan manual.', 'info'); return; }
       if (!confirmAction('Reset semua perubahan manual pada ceklis?')) return;
-      manualOverrides = {};
-      persist();
-      renderCeklisWAG();
-      showToast('Override ceklis direset.', 'success');
+      manualOverrides = {}; persist(); renderCeklisWAG(); showToast('Override ceklis direset.', 'success');
     }
-    function shiftMonitorDate(delta) {
-      const inp = document.getElementById('monitorDateInput');
-      const d = parseSafeDate(inp.value) || new Date();
-      d.setDate(d.getDate() + delta);
-      inp.value = d.toISOString().slice(0,10);
-      renderCeklisWAG();
-    }
-    function setTodayMonitorDate() {
-      document.getElementById('monitorDateInput').value = new Date().toISOString().slice(0,10);
-      renderCeklisWAG();
-    }
-    function toggleCleanScreenshotMode(on) {
-      document.body.classList.toggle('clean-screenshot-mode', !!on);
-      if (on) showToast('Mode tampilan penuh aktif. Tekan tombol bawah untuk keluar.', 'info', 2200);
-    }
+    function shiftMonitorDate(delta) { const inp = document.getElementById('monitorDateInput'); const d = parseSafeDate(inp.value) || new Date(); d.setDate(d.getDate() + delta); inp.value = d.toISOString().slice(0,10); renderCeklisWAG(); }
+    function setTodayMonitorDate() { document.getElementById('monitorDateInput').value = new Date().toISOString().slice(0,10); renderCeklisWAG(); }
+    function toggleCleanScreenshotMode(on) { document.body.classList.toggle('clean-screenshot-mode', !!on); if (on) showToast('Mode tampilan penuh aktif. Tekan tombol bawah untuk keluar.', 'info', 2200); }
 
-    // =========================================================================
-    // 9. SCREENSHOT OTOMATIS (html2canvas)
-    // =========================================================================
     function downloadPosterImage() {
-      const card = document.getElementById('capture-card');
-      if (!card) return;
-
+      const card = document.getElementById('capture-card'); if (!card) return;
       document.body.classList.add('clean-screenshot-mode');
       showToast('Menyiapkan gambar...', 'info', 2000);
-
       setTimeout(() => {
         html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
           const link = document.createElement('a');
           link.download = `Laporan_WAG_${document.getElementById('monitorDateInput').value}.png`;
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-
+          link.href = canvas.toDataURL('image/png'); link.click();
           document.body.classList.remove('clean-screenshot-mode');
           showToast('Gambar berhasil diunduh.', 'success');
-        }).catch(err => {
-          document.body.classList.remove('clean-screenshot-mode');
-          showToast('Gagal membuat gambar: ' + err.message, 'error');
-        });
+        }).catch(err => { document.body.classList.remove('clean-screenshot-mode'); showToast('Gagal membuat gambar: ' + err.message, 'error'); });
       }, 300);
     }
 
-    // =========================================================================
-    // 10. COPY FUNCTIONS & FORM HANDLERS
-    // =========================================================================
     function copyWhatsAppReportText() {
       const dateStr = document.getElementById('monitorDateInput')?.value || '';
       const active = allTrips.filter(t => t.status === 'Aktif');
@@ -2256,10 +1532,8 @@
       } else fallbackCopy(text, successMsg);
     }
     function fallbackCopy(text, msg) {
-      const ta = document.getElementById('clipboardHelper');
-      ta.value = text; ta.select();
-      try { document.execCommand('copy'); showToast(msg || 'Tersalin.', 'success'); }
-      catch (e) { showToast('Gagal menyalin.', 'error'); }
+      const ta = document.getElementById('clipboardHelper'); ta.value = text; ta.select();
+      try { document.execCommand('copy'); showToast(msg || 'Tersalin.', 'success'); } catch (e) { showToast('Gagal menyalin.', 'error'); }
     }
 
     function populateAllDropdowns() {
@@ -2267,18 +1541,11 @@
       if (fClient) { const cur = fClient.value; fClient.innerHTML = `<option value="ALL">Semua Client</option>` + MASTER_CLIENTS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(''); fClient.value = MASTER_CLIENTS.includes(cur) ? cur : 'ALL'; }
       const fSupir = document.getElementById('filterSupir');
       if (fSupir) { const cur = fSupir.value; fSupir.innerHTML = `<option value="ALL">Semua Supir Armada (${MASTER_DRIVERS.length})</option>` + MASTER_DRIVERS.map(d => `<option value="${escapeHtml(d.nama)}">${escapeHtml(d.nama)}</option>`).join(''); fSupir.value = MASTER_DRIVERS.some(d=>d.nama===cur) ? cur : 'ALL'; }
-      const badge = document.getElementById('supirCountBadge');
-      if (badge) badge.textContent = `${MASTER_DRIVERS.length} Supir Terdaftar`;
-
-      const tSupir = document.getElementById('tripSupir');
-      if (tSupir) tSupir.innerHTML = `<option value="">-- Pilih Supir --</option>` + MASTER_DRIVERS.map(d => `<option value="${escapeHtml(d.nama)}" data-nopol="${escapeHtml(d.nopol)}">${escapeHtml(d.nama)}</option>`).join('');
-      const tClient = document.getElementById('tripClient');
-      if (tClient) tClient.innerHTML = MASTER_CLIENTS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      const tAsal = document.getElementById('tripAsal');
-      if (tAsal) tAsal.innerHTML = `<option value="">-- Pilih Hub --</option>` + MASTER_HUBS.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
-      const tTujuan = document.getElementById('tripTujuan');
-      if (tTujuan) tTujuan.innerHTML = `<option value="">-- Pilih Tujuan --</option>` + MASTER_DESTINATIONS.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-
+      const badge = document.getElementById('supirCountBadge'); if (badge) badge.textContent = `${MASTER_DRIVERS.length} Supir Terdaftar`;
+      const tSupir = document.getElementById('tripSupir'); if (tSupir) tSupir.innerHTML = `<option value="">-- Pilih Supir --</option>` + MASTER_DRIVERS.map(d => `<option value="${escapeHtml(d.nama)}" data-nopol="${escapeHtml(d.nopol)}">${escapeHtml(d.nama)}</option>`).join('');
+      const tClient = document.getElementById('tripClient'); if (tClient) tClient.innerHTML = MASTER_CLIENTS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      const tAsal = document.getElementById('tripAsal'); if (tAsal) tAsal.innerHTML = `<option value="">-- Pilih Hub --</option>` + MASTER_HUBS.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      const tTujuan = document.getElementById('tripTujuan'); if (tTujuan) tTujuan.innerHTML = `<option value="">-- Pilih Tujuan --</option>` + MASTER_DESTINATIONS.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
       const fPeriode = document.getElementById('filterPeriode');
       if (fPeriode) { const cur = fPeriode.value; const per = [...new Set(allTrips.map(t=>t.periode).filter(Boolean))].sort(); fPeriode.innerHTML = `<option value="ALL">Semua Periode</option>` + per.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join(''); fPeriode.value = per.includes(cur) ? cur : (per[0] || 'ALL'); }
     }
@@ -2289,12 +1556,10 @@
       calculateTripSLA();
     }
     function onSupirChange() {
-      const sel = document.getElementById('tripSupir');
-      const nopolInput = document.getElementById('tripNopol');
+      const sel = document.getElementById('tripSupir'); const nopolInput = document.getElementById('tripNopol');
       if (!sel || !nopolInput) return;
       const opt = sel.options[sel.selectedIndex];
-      if (opt && opt.dataset.nopol) nopolInput.value = opt.dataset.nopol;
-      else nopolInput.value = '';
+      if (opt && opt.dataset.nopol) nopolInput.value = opt.dataset.nopol; else nopolInput.value = '';
     }
     function calculateTripSLA() {
       const asal = document.getElementById('tripAsal')?.value || '';
@@ -2302,16 +1567,15 @@
       const berangkatStr = document.getElementById('tripBerangkat')?.value || '';
       const route = findRoute(asal, tujuan);
       currentSLA = { bongkarJam: route ? route.bongkarJam : 0, kembaliJam: route ? route.kembaliJam : 0 };
-      const note = document.getElementById('slaRouteNote');
-      if (note) note.textContent = route ? route.jalur : 'Jalur Rute Belum Terdeteksi';
+      const note = document.getElementById('slaRouteNote'); if (note) note.textContent = route ? route.jalur : 'Jalur Rute Belum Terdeteksi';
       const tB = parseSafeDate(berangkatStr);
       if (route && tB) {
         const tBongkar = new Date(tB.getTime() + route.bongkarJam * 36e5);
         const tKembali = new Date(tB.getTime() + route.kembaliJam * 36e5);
         document.getElementById('prevBatasBongkar').textContent = formatDisplayDateTime(tBongkar);
-        document.getElementById('prevEstBongkar').textContent   = formatDisplayDateTime(tBongkar);
+        document.getElementById('prevEstBongkar').textContent = formatDisplayDateTime(tBongkar);
         document.getElementById('prevBatasKembali').textContent = formatDisplayDateTime(tKembali);
-        document.getElementById('prevEstKembali').textContent   = formatDisplayDateTime(tKembali);
+        document.getElementById('prevEstKembali').textContent = formatDisplayDateTime(tKembali);
       } else {
         ['prevBatasBongkar','prevEstBongkar','prevBatasKembali','prevEstKembali'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '-'; });
       }
@@ -2333,18 +1597,15 @@
       ev.preventDefault();
       const btn = ev.submitter || ev.target.querySelector('button[type="submit"]');
       if (btn && btn.disabled) return;
-
       const noPO = safeStr(document.getElementById('tripNoPO').value).toUpperCase();
       if (!noPO) { showToast('No. PO wajib diisi.', 'error'); return; }
       if (allTrips.some(t => t.noPO.toUpperCase() === noPO)) { showToast(`No. PO ${noPO} sudah ada.`, 'error'); return; }
-
       const payload = {
         action: 'new_trip', no_po: noPO, nama_supir: safeStr(document.getElementById('tripSupir').value), no_polisi: safeStr(document.getElementById('tripNopol').value).toUpperCase(),
         client: safeStr(document.getElementById('tripClient').value), gudang_asal: safeStr(document.getElementById('tripAsal').value), gudang_tujuan: safeStr(document.getElementById('tripTujuan').value),
         waktu_berangkat: toSheetDateTimeStr(document.getElementById('tripBerangkat').value), kondisi_kendaraan: safeStr(document.getElementById('tripKondisi').value), kendala: safeStr(document.getElementById('tripKendala').value)
       };
       if (!payload.nama_supir || !payload.no_polisi || !payload.gudang_asal || !payload.gudang_tujuan || !payload.waktu_berangkat) { showToast('Lengkapi semua kolom bertanda *.', 'error'); return; }
-
       setButtonLoading(btn, true, 'Menyimpan...');
       try {
         const result = await sendToServer(payload);
@@ -2357,9 +1618,7 @@
         persist(); renderSessionLogs();
         showToast(result.message || 'Trip tersimpan.', 'success');
         resetFormTripBaru();
-      } catch (e) {
-        console.error(e); showToast('Gagal: ' + e.message, 'error', 5000);
-      } finally { setButtonLoading(btn, false); }
+      } catch (e) { console.error(e); showToast('Gagal: ' + e.message, 'error', 5000); } finally { setButtonLoading(btn, false); }
     }
     function copyTripRowToClipboard() {
       const rows = [
@@ -2371,14 +1630,11 @@
     }
 
     function populateUpdateDropdown() {
-      const sel = document.getElementById('updSelectPO');
-      if (!sel) return;
+      const sel = document.getElementById('updSelectPO'); if (!sel) return;
       const cur = sel.value;
       const activeTrips = allTrips.filter(t => t.status === 'Aktif');
-      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` +
-        activeTrips.map(t => `<option value="${escapeHtml(t.noPO)}">${escapeHtml(t.noPO)} — ${escapeHtml(t.supir)}</option>`).join('');
-      if (activeTrips.some(t => t.noPO === cur)) sel.value = cur;
-      else sel.value = "";
+      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` + activeTrips.map(t => `<option value="${escapeHtml(t.noPO)}">${escapeHtml(t.noPO)} — ${escapeHtml(t.supir)}</option>`).join('');
+      if (activeTrips.some(t => t.noPO === cur)) sel.value = cur; else sel.value = "";
     }
     function onUpdatePOChange() {
       const noPO = document.getElementById('updSelectPO').value;
@@ -2387,9 +1643,7 @@
         document.getElementById('updInfoSupir').textContent = '-'; document.getElementById('updInfoRute').textContent = '-'; document.getElementById('updInfoBerangkat').textContent = '-'; document.getElementById('updInfoTarget').textContent = '-';
         return;
       }
-      const t = currentUpdateTrip;
-      const route = findRoute(t.asal, t.tujuan);
-      const tB = parseSafeDate(t.berangkat);
+      const t = currentUpdateTrip; const route = findRoute(t.asal, t.tujuan); const tB = parseSafeDate(t.berangkat);
       document.getElementById('updInfoSupir').textContent = `${t.supir} • ${t.nopol}`;
       document.getElementById('updInfoRute').textContent = `${t.asal} → ${t.tujuan}`;
       document.getElementById('updInfoBerangkat').textContent = formatDisplayDateTime(tB);
@@ -2402,40 +1656,32 @@
     }
     function evaluateTripCompletion() {
       if (!currentUpdateTrip) return;
-      const t = currentUpdateTrip;
-      const route = findRoute(t.asal, t.tujuan);
-      const tB = parseSafeDate(t.berangkat);
+      const t = currentUpdateTrip; const route = findRoute(t.asal, t.tujuan); const tB = parseSafeDate(t.berangkat);
       const bongkarStr = document.getElementById('updAktBongkar').value;
       const kembaliStr = document.getElementById('updAktKembali').value;
-      const tBongkar = parseSafeDate(bongkarStr);
-      const tKembali = parseSafeDate(kembaliStr);
-
+      const tBongkar = parseSafeDate(bongkarStr); const tKembali = parseSafeDate(kembaliStr);
       const elB = document.getElementById('evalStatusBongkar'); const elBD = document.getElementById('evalDurasiBongkar');
       const elK = document.getElementById('evalStatusKembali'); const elKD = document.getElementById('evalDurasiKembali');
       const elS = document.getElementById('evalSkorKPI'); const elP = document.getElementById('evalPredikat');
-
-      let bHours = null, bOn = null, kHours = null, kOn = null, skorB = null, skorK = null;
+      let skorB = null, skorK = null;
       if (tB && tBongkar && route) {
-        bHours = (tBongkar - tB) / 36e5;
+        const bHours = (tBongkar - tB) / 36e5;
         const delay = Math.max(0, bHours - route.bongkarJam);
-        bOn = delay === 0;
+        const bOn = delay === 0;
         skorB = Math.max(0, 100 - delay * KPI_RULES.PENALTY_PER_HOUR);
         elB.textContent = bOn ? '✓ Tepat Waktu' : `⚠ Telat ${fmtNum(delay,1)} jam · Skor ${fmtNum(skorB,1)}`;
         elB.className = 'text-base font-extrabold mt-1 ' + (bOn ? 'text-emerald-400' : 'text-amber-400');
         elBD.textContent = `Durasi: ${formatJamMenit(bHours)} (SLA ${formatJamMenit(route.bongkarJam)})`;
       } else { elB.textContent = 'Belum Bongkar'; elB.className = 'text-base font-extrabold mt-1 text-slate-200'; elBD.textContent = 'Durasi: -'; }
-
       if (tB && tKembali && route) {
-        kHours = (tKembali - tB) / 36e5;
+        const kHours = (tKembali - tB) / 36e5;
         const delay = Math.max(0, kHours - route.kembaliJam);
-        kOn = delay === 0;
+        const kOn = delay === 0;
         skorK = Math.max(0, 100 - delay * KPI_RULES.PENALTY_PER_HOUR);
         elK.textContent = kOn ? '✓ Tepat Waktu' : `⚠ Telat ${fmtNum(delay,1)} jam · Skor ${fmtNum(skorK,1)}`;
         elK.className = 'text-base font-extrabold mt-1 ' + (kOn ? 'text-emerald-400' : 'text-amber-400');
         elKD.textContent = `Durasi: ${formatJamMenit(kHours)} (SLA ${formatJamMenit(route.kembaliJam)})`;
       } else { elK.textContent = 'Belum Kembali'; elK.className = 'text-base font-extrabold mt-1 text-slate-200'; elKD.textContent = 'Durasi: -'; }
-
-      // Proyeksi skor KPI (hanya untuk tampilan simulasi di form)
       let skor = 0, totalBobot = 0;
       if (skorB != null) { skor += skorB * KPI_RULES.WEIGHT_BONGKAR; totalBobot += KPI_RULES.WEIGHT_BONGKAR; }
       if (skorK != null) { skor += skorK * KPI_RULES.WEIGHT_KEMBALI; totalBobot += KPI_RULES.WEIGHT_KEMBALI; }
@@ -2454,24 +1700,16 @@
       if (!bongkar && !kembali) { showToast('Isi minimal salah satu jam aktual.', 'error'); return; }
       if (bongkar && parseSafeDate(bongkar) < parseSafeDate(currentUpdateTrip.berangkat)) { showToast('Jam bongkar tidak boleh sebelum berangkat.', 'error'); return; }
       if (kembali && bongkar && parseSafeDate(kembali) < parseSafeDate(bongkar)) { showToast('Jam kembali tidak boleh sebelum bongkar.', 'error'); return; }
-
       const payload = { action: 'update_trip', no_po: currentUpdateTrip.noPO, aktual_bongkar: bongkar, aktual_kembali: kembali, kondisi_kendaraan: safeStr(document.getElementById('updKondisi').value), kendala: safeStr(document.getElementById('updKendala').value) };
       setButtonLoading(btn, true, 'Menyimpan...');
       try {
         const result = await sendToServer(payload);
         if (result.status !== 'ok') {
           const t = allTrips.find(x => x.noPO === payload.no_po);
-          if (t) {
-            if (bongkar) t.aktBongkar = bongkar;
-            if (kembali) t.aktKembali = kembali;
-            t.kondisi_kendaraan = payload.kondisi_kendaraan; t.kendala = payload.kendala; t.status = t.aktKembali ? 'Selesai' : 'Aktif';
-            persist(); renderAll(); populateAllDropdowns();
-          }
+          if (t) { if (bongkar) t.aktBongkar = bongkar; if (kembali) t.aktKembali = kembali; t.kondisi_kendaraan = payload.kondisi_kendaraan; t.kendala = payload.kendala; t.status = t.aktKembali ? 'Selesai' : 'Aktif'; persist(); renderAll(); populateAllDropdowns(); }
         }
         sessionLogs.unshift({ ts: new Date().toISOString(), sheet: 'Rekap_Pengiriman', noPO: payload.no_po, supir: currentUpdateTrip.supir, summary: `Bongkar: ${bongkar || '-'} • Kembali: ${kembali || '-'}`, status: result.status === 'ok' ? 'Terkirim' : 'Tersimpan Lokal' });
-        persist(); renderSessionLogs();
-        showToast(result.message || 'Update tersimpan.', 'success');
-        onUpdatePOChange();
+        persist(); renderSessionLogs(); showToast(result.message || 'Update tersimpan.', 'success'); onUpdatePOChange();
       } catch (e) { console.error(e); showToast('Gagal: ' + e.message, 'error', 5000); } finally { setButtonLoading(btn, false); }
     }
     function copyUpdateTimestamps() {
@@ -2480,18 +1718,12 @@
       copyToClipboard(rows.join('\t'), 'Waktu siap tempel.');
     }
 
-    // =========================================================================
-    // 11. FORM LOG LOKASI & KONEKSI
-    // =========================================================================
     function populateLokasiDropdown() {
-      const sel = document.getElementById('lokSelectPO');
-      if (!sel) return;
+      const sel = document.getElementById('lokSelectPO'); if (!sel) return;
       const cur = sel.value;
       const activeTrips = allTrips.filter(t => t.status === 'Aktif');
-      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` +
-        activeTrips.map(t => `<option value="${escapeHtml(t.noPO)}">${escapeHtml(t.noPO)} — ${escapeHtml(t.supir)}</option>`).join('');
-      if (activeTrips.some(t => t.noPO === cur)) sel.value = cur;
-      else sel.value = "";
+      sel.innerHTML = `<option value="">-- Pilih No. PO (Hanya Trip Aktif) --</option>` + activeTrips.map(t => `<option value="${escapeHtml(t.noPO)}">${escapeHtml(t.noPO)} — ${escapeHtml(t.supir)}</option>`).join('');
+      if (activeTrips.some(t => t.noPO === cur)) sel.value = cur; else sel.value = "";
       onLokasiPOChange();
     }
     function onLokasiPOChange() {
@@ -2507,22 +1739,11 @@
       if (!document.getElementById('lokWaktu').value) { document.getElementById('lokWaktu').value = toLocalInputStr(new Date()); }
       evaluateSlotLokasi();
     }
-    function setNow(fieldId, cb) {
-      const el = document.getElementById(fieldId);
-      if (!el) return;
-      el.value = toLocalInputStr(new Date());
-      if (typeof cb === 'function') cb();
-    }
-    function setQuickSlotTime(hhmm) {
-      const inp = document.getElementById('lokWaktu');
-      if (!inp) return;
-      inp.value = new Date().toISOString().slice(0,10) + 'T' + hhmm;
-      evaluateSlotLokasi();
-    }
+    function setNow(fieldId, cb) { const el = document.getElementById(fieldId); if (!el) return; el.value = toLocalInputStr(new Date()); if (typeof cb === 'function') cb(); }
+    function setQuickSlotTime(hhmm) { const inp = document.getElementById('lokWaktu'); if (!inp) return; inp.value = new Date().toISOString().slice(0,10) + 'T' + hhmm; evaluateSlotLokasi(); }
     function evaluateSlotLokasi() {
       const waktuStr = document.getElementById('lokWaktu').value;
-      const badge = document.getElementById('lokSlotBadge');
-      if (!badge) return;
+      const badge = document.getElementById('lokSlotBadge'); if (!badge) return;
       const d = parseSafeDate(waktuStr);
       if (!d) { badge.innerHTML = `<span>Waktu belum diisi</span>`; badge.className = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-700'; return; }
       const minutes = d.getHours() * 60 + d.getMinutes();
@@ -2541,12 +1762,10 @@
       const waktu = toSheetDateTimeStr(document.getElementById('lokWaktu').value);
       const ket = safeStr(document.getElementById('lokKeterangan').value);
       if (!waktu || !ket) { showToast('Waktu & keterangan wajib diisi.', 'error'); return; }
-
       const d = parseSafeDate(waktu); const minutes = d.getHours() * 60 + d.getMinutes(); const slots = [8*60, 13*60, 18*60];
       const nearest = slots.reduce((p, c) => Math.abs(minutes - c) < Math.abs(minutes - p) ? c : p, slots[0]);
       const selisih = Math.abs(minutes - nearest); const onTime = selisih <= 60;
       const status = onTime ? 'Sesuai Jadwal' : 'Di Luar Toleransi';
-
       const payload = { action: 'log_location', no_po: currentLokasiTrip.noPO, waktu_lapor: waktu, keterangan: ket };
       setButtonLoading(btn, true, 'Menyimpan...');
       try {
@@ -2556,8 +1775,7 @@
           persist(); renderAll(); populateAllDropdowns();
         }
         sessionLogs.unshift({ ts: new Date().toISOString(), sheet: 'Log_Update_Lokasi_6_Jam', noPO: payload.no_po, supir: currentLokasiTrip.supir, summary: `${waktu} — ${ket} (${status})`, status: result.status === 'ok' ? 'Terkirim' : 'Tersimpan Lokal' });
-        persist(); renderSessionLogs();
-        showToast(result.message || 'Log lokasi tersimpan.', 'success');
+        persist(); renderSessionLogs(); showToast(result.message || 'Log lokasi tersimpan.', 'success');
         document.getElementById('lokKeterangan').value = ''; onLokasiPOChange(); renderCeklisWAG();
       } catch (e) { console.error(e); showToast('Gagal: ' + e.message, 'error', 5000); } finally { setButtonLoading(btn, false); }
     }
@@ -2603,18 +1821,144 @@
       allTrips = INITIAL_TRIPS.map(normalizeTripRecord).filter(Boolean); allLocationLogs = INITIAL_LOCATION_LOGS.map(normalizeLogRecord).filter(Boolean); sessionLogs = []; manualOverrides = {};
       persist(); populateAllDropdowns(); renderAll(); renderSessionLogs(); showToast('Data direset ke snapshot bawaan.', 'success');
     }
-    function copyAppsScriptCode() {
-      const pre = document.getElementById('appsScriptCodeBlock'); if (!pre) return;
-      copyToClipboard(pre.textContent, 'Kode Apps Script tersalin.');
-    }
+    function copyAppsScriptCode() { const pre = document.getElementById('appsScriptCodeBlock'); if (!pre) return; copyToClipboard(pre.textContent, 'Kode Apps Script tersalin.'); }
 
     // =========================================================================
-    // 12. SESSION LOG & INIT
+    // RINGKASAN PER TRIP (MODAL)
     // =========================================================================
+    function openTripSummary(noPO) {
+      const trip = allTrips.find(t => t.noPO === noPO);
+      if (!trip) { showToast('Trip tidak ditemukan.', 'error'); return; }
+      currentSummaryPO = noPO;
+      const now = new Date();
+      const st = computeTripStatus(trip, now);
+      const tBerangkat = parseSafeDate(trip.berangkat);
+      const tBongkar = parseSafeDate(trip.aktBongkar);
+      const tKembali = parseSafeDate(trip.aktKembali);
+      document.getElementById('tsmNoPO').textContent = trip.noPO;
+      document.getElementById('tsmSupir').textContent = `${trip.supir} • ${trip.nopol} • ${trip.client}`;
+      document.getElementById('tsmRute').textContent = `${trip.asal} → ${trip.tujuan}`;
+      const estBongkar = (tBerangkat && st.bongkarJam != null) ? new Date(tBerangkat.getTime() + st.bongkarJam * 36e5) : null;
+      const estKembali = (tBerangkat && st.kembaliJam != null) ? new Date(tBerangkat.getTime() + st.kembaliJam * 36e5) : null;
+
+      const timelineItems = [
+        { label: 'Waktu Muat', value: tBerangkat ? formatDisplayDateTime(tBerangkat) : '-', sub: trip.berangkat ? 'Waktu berangkat aktual' : 'Belum diisi', color: 'blue' },
+        { label: 'Estimasi Bongkar', value: estBongkar ? formatDisplayDateTime(estBongkar) : '-', sub: st.bongkarJam != null ? `SLA ${formatJamMenit(st.bongkarJam)} dari berangkat` : 'SLA rute tidak tersedia', color: 'indigo' },
+        { label: 'Aktual Bongkar', value: tBongkar ? formatDisplayDateTime(tBongkar) : '-', sub: st.skorBongkar != null ? (st.delayBongkar > 0 ? `Skor ${fmtNum(st.skorBongkar,1)} · Telat ${fmtNum(st.delayBongkar,1)} jam` : `Skor ${fmtNum(st.skorBongkar,1)} · Tepat waktu`) : 'Belum jatuh tempo', color: st.skorBongkar == null ? 'slate' : (st.bongkarOnTime ? 'emerald' : 'amber') },
+        { label: 'Estimasi Kembali', value: estKembali ? formatDisplayDateTime(estKembali) : '-', sub: st.kembaliJam != null ? `SLA ${formatJamMenit(st.kembaliJam)} dari berangkat` : 'SLA rute tidak tersedia', color: 'indigo' },
+        { label: 'Aktual Kembali', value: tKembali ? formatDisplayDateTime(tKembali) : '-', sub: st.skorKembali != null ? (st.delayKembali > 0 ? `Skor ${fmtNum(st.skorKembali,1)} · Telat ${fmtNum(st.delayKembali,1)} jam` : `Skor ${fmtNum(st.skorKembali,1)} · Tepat waktu`) : 'Belum jatuh tempo', color: st.skorKembali == null ? 'slate' : (st.kembaliOnTime ? 'emerald' : 'amber') }
+      ];
+
+      const colorMap = {
+        blue: 'bg-blue-50 border-blue-200 text-blue-900',
+        indigo: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+        slate: 'bg-slate-50 border-slate-200 text-slate-600'
+      };
+
+      document.getElementById('tsmTimeline').innerHTML = timelineItems.map(it => `
+        <div class="rounded-xl border ${colorMap[it.color]} p-3">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">${it.label}</div>
+          <div class="text-xs font-bold mt-1.5 leading-tight break-words">${escapeHtml(it.value)}</div>
+          <div class="text-[10px] opacity-75 mt-1 leading-tight">${escapeHtml(it.sub)}</div>
+        </div>
+      `).join('');
+
+      const skorItems = [
+        { label: 'Bongkar (40%)', value: st.skorBongkar, color: 'blue' },
+        { label: 'Kembali (35%)', value: st.skorKembali, color: 'indigo' },
+        { label: 'WA 6 Jam (25%)', value: st.skorWA, color: 'emerald' },
+        { label: 'Skor Akhir', value: st.skor, color: 'slate' }
+      ];
+
+      document.getElementById('tsmSkor').innerHTML = skorItems.map(it => {
+        const val = it.value != null ? fmtNum(it.value, 1) : '—';
+        const pct = it.value != null ? Math.min(100, Math.max(0, it.value)) : 0;
+        const colorSet = {
+          blue: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', big: 'text-blue-900', bar: 'bg-blue-500' },
+          indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-800', big: 'text-indigo-900', bar: 'bg-indigo-500' },
+          emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-800', big: 'text-emerald-900', bar: 'bg-emerald-500' },
+          slate: { bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700', big: 'text-slate-900', bar: 'bg-slate-500' }
+        }[it.color];
+        return `
+          <div class="rounded-xl border ${colorSet.border} ${colorSet.bg} p-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider ${colorSet.text}">${it.label}</div>
+            <div class="text-2xl font-extrabold ${colorSet.big} mt-1">${val}</div>
+            ${it.value != null ? `
+              <div class="w-full h-1.5 rounded-full bg-white/60 overflow-hidden mt-1.5">
+                <div class="h-full ${colorSet.bar} rounded-full" style="width:${pct}%"></div>
+              </div>` : `
+              <div class="text-[10px] text-slate-500 mt-1.5">Belum ada data</div>`}
+          </div>
+        `;
+      }).join('');
+
+      const logs = allLocationLogs.filter(l => l.noPO === trip.noPO).sort((a, b) => (parseSafeDate(a.waktu) - parseSafeDate(b.waktu)));
+      const logsBox = document.getElementById('tsmLogs');
+      if (!logs.length) {
+        logsBox.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">Belum ada log update lokasi untuk PO ini.</div>`;
+      } else {
+        logsBox.innerHTML = logs.map(l => {
+          const d = parseSafeDate(l.waktu);
+          const jam = d ? formatTimeHHMM(d) : '-';
+          const tgl = d ? `${String(d.getDate()).padStart(2,'0')} ${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()}` : '-';
+          const mins = d.getHours()*60 + d.getMinutes();
+          const slots = ['08:00','13:00','18:00'];
+          let badgeClass = 'bg-slate-100 text-slate-700';
+          let badgeText = 'Log';
+          let matched = null;
+          for (const s of slots) {
+            const [sh, sm] = s.split(':').map(Number);
+            if (Math.abs(mins - (sh*60+sm)) <= 60) { matched = s; break; }
+          }
+          if (matched) {
+            badgeClass = 'bg-emerald-100 text-emerald-700';
+            badgeText = `✓ ${matched}`;
+          } else {
+            let lateSlot = null;
+            for (const s of slots) {
+              const [sh, sm] = s.split(':').map(Number);
+              if (mins > (sh*60+sm+60)) lateSlot = s;
+            }
+            if (lateSlot) {
+              badgeClass = 'bg-amber-100 text-amber-700';
+              badgeText = `! lewat ${lateSlot}`;
+            }
+          }
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white px-3 py-2 flex items-start gap-3">
+              <div class="shrink-0 text-center pt-0.5">
+                <div class="text-sm font-bold text-slate-900">${jam}</div>
+                <div class="text-[10px] text-slate-500">${tgl}</div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-semibold text-slate-800 break-words">${escapeHtml(l.keterangan || '(tanpa keterangan)')}</div>
+                ${l.status ? `<div class="text-[10px] text-slate-500 mt-0.5">Status sheet: ${escapeHtml(l.status)}</div>` : ''}
+              </div>
+              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass} whitespace-nowrap">${badgeText}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tripSummaryModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTripSummary() {
+      document.getElementById('tripSummaryModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentSummaryPO = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && currentSummaryPO) closeTripSummary();
+    });
+
     function renderSessionLogs() {
       const tbody = document.getElementById('sessionHistoryBody'); const count = document.getElementById('sessionLogCount');
-      if (count) count.textContent = sessionLogs.length;
-      if (!tbody) return;
+      if (count) count.textContent = sessionLogs.length; if (!tbody) return;
       if (!sessionLogs.length) { tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-3 text-center text-slate-400">Belum ada aktivitas input pada sesi ini.</td></tr>`; return; }
       tbody.innerHTML = sessionLogs.slice(0, 50).map((s, idx) => `
         <tr class="hover:bg-slate-50">
@@ -2634,13 +1978,8 @@
       sessionLogs = []; persist(); renderSessionLogs(); showToast('Riwayat dibersihkan.', 'success');
     }
 
-    function renderAll() {
-      updateConnBadge(isLiveConnected); updateKPICards(); switchDashSubView(currentDashSubView); renderCeklisWAG(); renderSessionLogs();
-    }
-    function bindGlobalEvents() {
-      const dInp = document.getElementById('monitorDateInput');
-      if (dInp && !dInp.value) dInp.value = new Date().toISOString().slice(0,10);
-    }
+    function renderAll() { updateConnBadge(isLiveConnected); updateKPICards(); switchDashSubView(currentDashSubView); renderCeklisWAG(); renderSessionLogs(); }
+    function bindGlobalEvents() { const dInp = document.getElementById('monitorDateInput'); if (dInp && !dInp.value) dInp.value = new Date().toISOString().slice(0,10); }
     function init() {
       loadFromStorage(); populateAllDropdowns(); bindGlobalEvents(); renderAll(); switchMainTab('dashboard');
       if (currentWebAppUrl) setTimeout(() => syncFromGoogleSheet(false), 600);
