@@ -1124,33 +1124,61 @@
       const tBerangkat = parseSafeDate(trip.berangkat);
       const tKembali = parseSafeDate(trip.aktKembali);
       if (!tBerangkat) return null;
-      const logs = allLocationLogs.filter(l => l.noPO === trip.noPO);
+
+      const logs = allLocationLogs
+        .filter(l => l.noPO === trip.noPO)
+        .map(l => ({ log: l, d: parseSafeDate(l.waktu) }))
+        .filter(x => x.d !== null);
+
       const slots = KPI_RULES.WA_SLOTS;
-      let totalPoin = 0, totalSlot = 0;
-      const startDay = new Date(tBerangkat); startDay.setHours(0,0,0,0);
+      let totalPoin = 0;
+      let totalSlot = 0;
+
+      const startDay = new Date(tBerangkat.getFullYear(), tBerangkat.getMonth(), tBerangkat.getDate(), 0, 0, 0, 0);
       const endBoundary = (tKembali && tKembali < nowDate) ? tKembali : nowDate;
-      const lastDay = new Date(endBoundary); lastDay.setHours(23,59,59,0);
-      let safety = 0; const cur = new Date(startDay);
+      const lastDay = new Date(endBoundary.getFullYear(), endBoundary.getMonth(), endBoundary.getDate(), 23, 59, 59, 999);
+
+      let safety = 0;
+      const cur = new Date(startDay);
       while (cur <= lastDay && safety < 60) {
         safety++;
+        const y = cur.getFullYear(), mo = cur.getMonth(), da = cur.getDate();
+
         for (let i = 0; i < slots.length; i++) {
-          const slot = slots[i]; const [h, m] = slot.split(':').map(Number);
-          const wStart = new Date(cur); wStart.setHours(h - 1, 0, 0, 0);
-          const wEnd   = new Date(cur); wEnd.setHours(h + 1, m, 0, 0);
+          const [h, m] = slots[i].split(':').map(Number);
+          const wStart = new Date(y, mo, da, h - 1, 0, 0, 0);
+          const wEnd   = new Date(y, mo, da, h + 1, m, 0, 0);
+
           if (nowDate <= wEnd) continue;
           if (tBerangkat > wEnd) continue;
           if (tKembali && tKembali < wEnd) continue;
+
           totalSlot++;
-          const logIn = logs.find(l => { const d = parseSafeDate(l.waktu); return d && d >= wStart && d <= wEnd; });
-          if (logIn) { totalPoin += 100; continue; }
+
+          const logIn = logs.find(x => x.d >= wStart && x.d <= wEnd);
+          if (logIn) {
+            totalPoin += 100;
+            continue;
+          }
+
           let extEnd;
-          if (i < slots.length - 1) { const [nh] = slots[i + 1].split(':').map(Number); extEnd = new Date(cur); extEnd.setHours(nh - 1, 0, 0, 0); }
-          else { extEnd = new Date(cur); extEnd.setHours(23, 59, 59, 0); }
-          const logLate = logs.find(l => { const d = parseSafeDate(l.waktu); return d && d > wEnd && d < extEnd; });
-          if (logLate) { const jamTelat = (parseSafeDate(logLate.waktu) - wEnd) / 36e5; totalPoin += Math.max(0, 100 - KPI_RULES.PENALTY_PER_HOUR * jamTelat); continue; }
+          if (i < slots.length - 1) {
+            const [nh] = slots[i + 1].split(':').map(Number);
+            extEnd = new Date(y, mo, da, nh - 1, 0, 0, 0);
+          } else {
+            extEnd = new Date(y, mo, da, 23, 59, 59, 999);
+          }
+
+          const logLate = logs.find(x => x.d > wEnd && x.d < extEnd);
+          if (logLate) {
+            const jamTelat = (logLate.d - wEnd) / 36e5;
+            totalPoin += Math.max(0, 100 - KPI_RULES.PENALTY_PER_HOUR * jamTelat);
+            continue;
+          }
         }
         cur.setDate(cur.getDate() + 1);
       }
+
       return totalSlot > 0 ? totalPoin / totalSlot : null;
     }
 
@@ -1160,26 +1188,63 @@
       const tBerangkat = parseSafeDate(trip.berangkat);
       const tBongkar = parseSafeDate(trip.aktBongkar);
       const tKembali = parseSafeDate(trip.aktKembali);
+
       let skorBongkar = null, delayBongkar = 0, bongkarOnTime = null, bongkarHours = null;
       if (route && tBerangkat && route.bongkarJam != null) {
         const jatuhTempoB = new Date(tBerangkat.getTime() + route.bongkarJam * 36e5);
-        if (tBongkar) { bongkarHours = (tBongkar - tBerangkat) / 36e5; delayBongkar = Math.max(0, bongkarHours - route.bongkarJam); skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR); bongkarOnTime = delayBongkar === 0; }
-        else if (nowDate > jatuhTempoB) { bongkarHours = (nowDate - tBerangkat) / 36e5; delayBongkar = (nowDate - jatuhTempoB) / 36e5; skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR); bongkarOnTime = false; }
+        if (tBongkar) {
+          bongkarHours = (tBongkar - tBerangkat) / 36e5;
+          delayBongkar = Math.max(0, bongkarHours - route.bongkarJam);
+          skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR);
+          bongkarOnTime = delayBongkar === 0;
+        } else if (nowDate > jatuhTempoB) {
+          bongkarHours = (nowDate - tBerangkat) / 36e5;
+          delayBongkar = (nowDate - jatuhTempoB) / 36e5;
+          skorBongkar = Math.max(0, 100 - delayBongkar * KPI_RULES.PENALTY_PER_HOUR);
+          bongkarOnTime = false;
+        }
       }
+
       let skorKembali = null, delayKembali = 0, kembaliOnTime = null, kembaliHours = null;
       if (route && tBerangkat && route.kembaliJam != null) {
         const jatuhTempoK = new Date(tBerangkat.getTime() + route.kembaliJam * 36e5);
-        if (tKembali) { kembaliHours = (tKembali - tBerangkat) / 36e5; delayKembali = Math.max(0, kembaliHours - route.kembaliJam); skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR); kembaliOnTime = delayKembali === 0; }
-        else if (nowDate > jatuhTempoK) { kembaliHours = (nowDate - tBerangkat) / 36e5; delayKembali = (nowDate - jatuhTempoK) / 36e5; skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR); kembaliOnTime = false; }
+        if (tKembali) {
+          kembaliHours = (tKembali - tBerangkat) / 36e5;
+          delayKembali = Math.max(0, kembaliHours - route.kembaliJam);
+          skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR);
+          kembaliOnTime = delayKembali === 0;
+        } else if (nowDate > jatuhTempoK) {
+          kembaliHours = (nowDate - tBerangkat) / 36e5;
+          delayKembali = (nowDate - jatuhTempoK) / 36e5;
+          skorKembali = Math.max(0, 100 - delayKembali * KPI_RULES.PENALTY_PER_HOUR);
+          kembaliOnTime = false;
+        }
       }
+
       const skorWA = computeSkorWA(trip, nowDate);
       const komp = [];
       if (skorBongkar != null) komp.push({ skor: skorBongkar, bobot: KPI_RULES.WEIGHT_BONGKAR });
       if (skorKembali != null) komp.push({ skor: skorKembali, bobot: KPI_RULES.WEIGHT_KEMBALI });
       if (skorWA != null)      komp.push({ skor: skorWA,      bobot: KPI_RULES.WEIGHT_WA });
+
       const totalBobot = komp.reduce((s, k) => s + k.bobot, 0);
       const skor = totalBobot > 0 ? komp.reduce((s, k) => s + k.skor * k.bobot, 0) / totalBobot : null;
-      return { route, bongkarJam: route ? route.bongkarJam : null, kembaliJam: route ? route.kembaliJam : null, bongkarHours, kembaliHours, delayBongkar, delayKembali, bongkarOnTime, kembaliOnTime, skorBongkar, skorKembali, skorWA, skor };
+
+      return {
+        route,
+        bongkarJam: route ? route.bongkarJam : null,
+        kembaliJam: route ? route.kembaliJam : null,
+        bongkarHours,
+        kembaliHours,
+        delayBongkar,
+        delayKembali,
+        bongkarOnTime,
+        kembaliOnTime,
+        skorBongkar,
+        skorKembali,
+        skorWA,
+        skor
+      };
     }
 
     function getFilteredTrips() {
@@ -1204,72 +1269,122 @@
       if (currentDashSubView === 'tren') renderMonthlyTrend();
     }
     function updateKPICards() {
-      const trips = getFilteredTrips(); const total = trips.length;
+      const trips = getFilteredTrips();
+      const total = trips.length;
       const selesai = trips.filter(t => t.status === 'Selesai').length;
       const aktif = trips.filter(t => t.status === 'Aktif').length;
       document.getElementById('kpiTotalTrip').textContent = total;
       document.getElementById('kpiSelesaiCount').textContent = selesai;
       document.getElementById('kpiAktifCount').textContent = aktif;
+
       const now = new Date();
-      const bongkarEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorBongkar != null);
+      const evaluated = trips.map(t => ({ t, s: computeTripStatus(t, now) }));
+
+      const bongkarEligible = evaluated.filter(x => x.s.skorBongkar != null);
       const avgBongkar = bongkarEligible.length ? bongkarEligible.reduce((sum, x) => sum + x.s.skorBongkar, 0) / bongkarEligible.length : 0;
       document.getElementById('kpiOnTimeBongkar').textContent = fmtNum(avgBongkar, 1);
       document.getElementById('barOnTimeBongkar').style.width = avgBongkar + '%';
       const bOnTime = bongkarEligible.filter(x => x.s.bongkarOnTime).length;
       document.getElementById('subOnTimeBongkar').textContent = `${bOnTime} dari ${bongkarEligible.length} trip on-time · skor rata-rata (0–100)`;
-      const kembaliEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorKembali != null);
+
+      const kembaliEligible = evaluated.filter(x => x.s.skorKembali != null);
       const avgKembali = kembaliEligible.length ? kembaliEligible.reduce((sum, x) => sum + x.s.skorKembali, 0) / kembaliEligible.length : 0;
       document.getElementById('kpiOnTimeKembali').textContent = fmtNum(avgKembali, 1);
       document.getElementById('barOnTimeKembali').style.width = avgKembali + '%';
       const kOnTime = kembaliEligible.filter(x => x.s.kembaliOnTime).length;
       document.getElementById('subOnTimeKembali').textContent = `${kOnTime} dari ${kembaliEligible.length} trip on-time · skor rata-rata (0–100)`;
-      const waEligible = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skorWA != null);
+
+      const waEligible = evaluated.filter(x => x.s.skorWA != null);
       const avgWA = waEligible.length ? waEligible.reduce((sum, x) => sum + x.s.skorWA, 0) / waEligible.length : 0;
       document.getElementById('kpiKepatuhanWA').textContent = fmtNum(avgWA, 1);
       document.getElementById('barKepatuhanWA').style.width = avgWA + '%';
       document.getElementById('subKepatuhanWA').textContent = `Skor kepatuhan WA (0–100) dari ${waEligible.length} trip`;
-      const scored = trips.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
-      const avgSkor = scored.length ? scored.reduce((sum, x) => sum + x.s.skor, 0) / scored.length : 0;
-      const predikat = getPredikat(avgSkor);
-      document.getElementById('kpiSkorAkhir').textContent = fmtNum(avgSkor, 1);
+
+      const scored = evaluated.filter(x => x.s.skor != null);
+      const avgSkor = scored.length ? scored.reduce((sum, x) => sum + x.s.skor, 0) / scored.length : null;
       const pred = document.getElementById('kpiPredikatBadge');
-      pred.textContent = predikat.label;
-      pred.className = `text-xs font-bold px-2.5 py-0.5 rounded-full border ${predikat.class}`;
+      if (avgSkor != null) {
+        const predikat = getPredikat(avgSkor);
+        document.getElementById('kpiSkorAkhir').textContent = fmtNum(avgSkor, 1);
+        pred.textContent = predikat.label;
+        pred.className = `text-xs font-bold px-2.5 py-0.5 rounded-full border ${predikat.class}`;
+      } else {
+        document.getElementById('kpiSkorAkhir').textContent = '-';
+        pred.textContent = 'Belum Dinilai';
+        pred.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-500/20 text-slate-200 border-slate-400/30';
+      }
     }
 
     function renderDriverRanking() {
-      const tbody = document.getElementById('driverRankingBody'); if (!tbody) return;
-      const now = new Date(); const trips = getFilteredTrips();
-      const byDriver = {}; MASTER_DRIVERS.forEach(d => byDriver[d.nama] = []);
-      trips.forEach(t => { const k = t.supir || '(Tanpa Nama)'; if (!byDriver[k]) byDriver[k] = []; byDriver[k].push(t); });
+      const tbody = document.getElementById('driverRankingBody');
+      if (!tbody) return;
+
+      const now = new Date();
+      const trips = getFilteredTrips();
+      const byDriver = {};
+      MASTER_DRIVERS.forEach(d => { byDriver[d.nama] = []; });
+      trips.forEach(t => {
+        const k = t.supir || '(Tanpa Nama)';
+        if (!byDriver[k]) byDriver[k] = [];
+        byDriver[k].push(t);
+      });
+
       const rows = Object.entries(byDriver).map(([nama, tr]) => {
         const meta = MASTER_DRIVERS.find(d => d.nama === nama) || {};
         const scored = tr.map(t => ({ t, s: computeTripStatus(t, now) })).filter(x => x.s.skor != null);
-        let sumSkor = 0, sumB = 0, sumK = 0, sumWA = 0, nB = 0, nK = 0, nWA = 0, oB = 0, oK = 0;
-        scored.forEach(({ t, s }) => {
+
+        let sumSkor = 0, sumB = 0, sumK = 0, sumWA = 0;
+        let nB = 0, nK = 0, nWA = 0, oB = 0, oK = 0;
+
+        scored.forEach(({ s }) => {
           sumSkor += s.skor;
           if (s.skorBongkar != null) { sumB += s.skorBongkar; nB++; if (s.bongkarOnTime) oB++; }
           if (s.skorKembali != null) { sumK += s.skorKembali; nK++; if (s.kembaliOnTime) oK++; }
-          if (s.skorWA != null) { sumWA += s.skorWA; nWA++; }
+          if (s.skorWA != null)      { sumWA += s.skorWA; nWA++; }
         });
-        const n = scored.length || 1;
-        return { nama, nopol: meta.nopol || '-', trips: tr.length, avgSkor: sumSkor / n, avgB: nB ? sumB / nB : 0, avgK: nK ? sumK / nK : 0, avgWA: nWA ? sumWA / nWA : 0, pctB: nB ? (oB/nB)*100 : 0, pctK: nK ? (oK/nK)*100 : 0 };
-      }).sort((a,b) => b.avgSkor - a.avgSkor);
-      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11" class="py-8 px-3 text-center text-slate-400">Belum ada supir terdaftar.</td></tr>`; return; }
-      tbody.innerHTML = rows.map((r,i) => {
-        const p = getPredikat(r.avgSkor);
+
+        const avgSkor = scored.length ? sumSkor / scored.length : null;
+        return {
+          nama,
+          nopol: meta.nopol || '-',
+          trips: tr.length,
+          avgSkor,
+          avgB: nB ? sumB / nB : null,
+          avgK: nK ? sumK / nK : null,
+          avgWA: nWA ? sumWA / nWA : null,
+          pctB: nB ? (oB / nB) * 100 : null,
+          pctK: nK ? (oK / nK) * 100 : null
+        };
+      }).sort((a, b) => {
+        if (a.avgSkor == null && b.avgSkor == null) return a.nama.localeCompare(b.nama);
+        if (a.avgSkor == null) return 1;
+        if (b.avgSkor == null) return -1;
+        return b.avgSkor - a.avgSkor;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 px-3 text-center text-slate-400">Belum ada supir terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const hasScore = r.avgSkor != null;
+        const p = hasScore
+          ? getPredikat(r.avgSkor)
+          : { label: 'Belum Dinilai', class: 'bg-slate-100 text-slate-600', barClass: 'bg-slate-300' };
+
         return `<tr class="hover:bg-slate-50 cursor-pointer transition" onclick="openDriverDetail('${escapeJS(r.nama)}')">
-          <td class="py-3 px-3 font-bold text-slate-700">${i+1}</td>
+          <td class="py-3 px-3 font-bold text-slate-700">${i + 1}</td>
           <td class="py-3 px-3"><div class="font-bold text-slate-900">${escapeHtml(r.nama)}</div><div class="text-xs text-slate-500">${escapeHtml(r.nopol)}</div></td>
           <td class="py-3 px-3 text-center font-semibold">${r.trips}</td>
-          <td class="py-3 px-3">${r.avgB ? fmtNum(r.avgB, 1) : '-'}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(r.pctB, 0)}</td>
-          <td class="py-3 px-3">${r.avgK ? fmtNum(r.avgK, 1) : '-'}</td>
-          <td class="py-3 px-3 text-center">${fmtPct(r.pctK, 0)}</td>
-          <td class="py-3 px-3 text-center">${r.avgWA ? fmtNum(r.avgWA, 1) : '-'}</td>
-          <td class="py-3 px-3 text-center"><strong class="text-slate-900">${fmtNum(r.avgSkor, 1)}</strong></td>
+          <td class="py-3 px-3">${r.avgB != null ? fmtNum(r.avgB, 1) : '-'}</td>
+          <td class="py-3 px-3 text-center">${r.pctB != null ? fmtPct(r.pctB, 0) : '-'}</td>
+          <td class="py-3 px-3">${r.avgK != null ? fmtNum(r.avgK, 1) : '-'}</td>
+          <td class="py-3 px-3 text-center">${r.pctK != null ? fmtPct(r.pctK, 0) : '-'}</td>
+          <td class="py-3 px-3 text-center">${r.avgWA != null ? fmtNum(r.avgWA, 1) : '-'}</td>
+          <td class="py-3 px-3 text-center"><strong class="text-slate-900">${hasScore ? fmtNum(r.avgSkor, 1) : '-'}</strong></td>
           <td class="py-3 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.class}">${p.label}</span></td>
-          <td class="py-3 px-3"><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${p.barClass} progress-fill rounded-full" style="width:${Math.min(100,r.avgSkor)}%"></div></div></td>
+          <td class="py-3 px-3"><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${p.barClass} progress-fill rounded-full" style="width:${hasScore ? Math.min(100, Math.max(0, r.avgSkor)) : 0}%"></div></div></td>
         </tr>`;
       }).join('');
     }
@@ -1542,87 +1657,171 @@
     function toggleCleanScreenshotMode(on) { document.body.classList.toggle('clean-screenshot-mode', !!on); if (on) showToast('Mode tampilan penuh aktif. Tekan tombol bawah untuk keluar.', 'info', 2200); }
 
     async function downloadPosterImage() {
-  const card = document.getElementById('capture-card');
-  if (!card) return;
+      const card = document.getElementById('capture-card');
+      if (!card) return;
 
-  // FIX B: Tunggu font siap sebelum render
-  if (document.fonts && document.fonts.ready) {
-    try { await document.fonts.ready; } catch (e) {}
-  }
-
-  document.body.classList.add('clean-screenshot-mode');
-  showToast('Menyiapkan gambar...', 'info', 2500);
-
-  // Beri waktu rendering CSS + repaint
-  await new Promise(r => setTimeout(r, 500));
-
-  try {
-    const rect = card.getBoundingClientRect();
-    const canvas = await html2canvas(card, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      // FIX A: Force width cukup supaya tabel tidak overflow
-      width: Math.max(rect.width, 700),
-      height: card.scrollHeight,
-      windowWidth: Math.max(document.documentElement.scrollWidth, 900),
-      windowHeight: Math.max(card.scrollHeight, window.innerHeight),
-      // FIX A+C: onclone — modifikasi DOM sementara sebelum snapshot
-      onclone: (clonedDoc) => {
-        // 1. Hilangkan overflow di wrapper tabel
-        clonedDoc.querySelectorAll('#capture-card .overflow-x-auto').forEach(el => {
-          el.style.overflow = 'visible';
-          el.style.width = '100%';
-        });
-        // 2. Force lebar tabel & layout
-        const tbl = clonedDoc.querySelector('#capture-card .overflow-x-auto > table');
-        if (tbl) {
-          tbl.style.minWidth = '650px';
-          tbl.style.width = '100%';
-          tbl.style.tableLayout = 'fixed';
-        }
-        // 3. Force tombol slot terlihat (override flex column issue)
-        clonedDoc.querySelectorAll('#capture-card .slot-btn').forEach(btn => {
-          btn.style.display = 'inline-flex';
-          btn.style.flexDirection = 'column';
-          btn.style.alignItems = 'center';
-          btn.style.justifyContent = 'center';
-          btn.style.width = '44px';
-          btn.style.minWidth = '44px';
-          btn.style.height = '44px';
-          btn.style.minHeight = '44px';
-          btn.style.visibility = 'visible';
-          btn.style.opacity = '1';
-          // Force background & border inline (kalau Tailwind class tidak ter-capture)
-          const cls = btn.className || '';
-          if (cls.includes('bg-emerald-50')) btn.style.backgroundColor = '#ecfdf5';
-          else if (cls.includes('bg-amber-50')) btn.style.backgroundColor = '#fffbeb';
-          else if (cls.includes('bg-rose-50')) btn.style.backgroundColor = '#fff1f2';
-          else if (cls.includes('bg-slate-100')) btn.style.backgroundColor = '#f1f5f9';
-        });
-        // 4. Sembunyikan elemen absolute/fixed yang mungkin overlap
-        clonedDoc.querySelectorAll('#toastContainer, #floatingExitScreenshotBtn').forEach(el => {
-          el.style.display = 'none';
-        });
-        // 5. Pastikan body clone tidak punya overflow yang memotong
-        clonedDoc.body.style.overflow = 'visible';
-        clonedDoc.documentElement.style.overflow = 'visible';
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
       }
-    });
 
-    const link = document.createElement('a');
-    link.download = `Laporan_WAG_${document.getElementById('monitorDateInput').value}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    document.body.classList.remove('clean-screenshot-mode');
-    showToast('Gambar berhasil diunduh.', 'success');
-  } catch (err) {
-    console.error(err);
-    document.body.classList.remove('clean-screenshot-mode');
-    showToast('Gagal membuat gambar: ' + err.message, 'error');
-  }
-}
+      const wasCleanMode = document.body.classList.contains('clean-screenshot-mode');
+      document.body.classList.add('clean-screenshot-mode');
+      showToast('Menyiapkan gambar PNG...', 'info', 2500);
+
+      const prevScrollX = window.scrollX;
+      const prevScrollY = window.scrollY;
+      window.scrollTo(0, 0);
+      await new Promise(r => setTimeout(r, 350));
+
+      try {
+        const targetWidth = 720;
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0,
+          width: targetWidth,
+          windowWidth: 960,
+          onclone: (clonedDoc) => {
+            clonedDoc.documentElement.style.overflow = 'visible';
+            clonedDoc.body.style.overflow = 'visible';
+            clonedDoc.body.style.margin = '0';
+            clonedDoc.body.style.padding = '0';
+
+            const clonedCard = clonedDoc.getElementById('capture-card');
+            if (clonedCard) {
+              clonedCard.style.width = targetWidth + 'px';
+              clonedCard.style.maxWidth = targetWidth + 'px';
+              clonedCard.style.minWidth = targetWidth + 'px';
+              clonedCard.style.margin = '0';
+              clonedCard.style.boxShadow = 'none';
+              clonedCard.style.borderRadius = '16px';
+            }
+
+            const statsGrid = clonedCard?.querySelector('.grid');
+            if (statsGrid) {
+              statsGrid.style.display = 'grid';
+              statsGrid.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+              statsGrid.style.gap = '10px';
+            }
+
+            clonedDoc.querySelectorAll('#capture-card .overflow-x-auto').forEach(el => {
+              el.style.overflow = 'visible';
+              el.style.width = '100%';
+            });
+
+            const tbl = clonedDoc.querySelector('#capture-card .overflow-x-auto > table');
+            if (tbl) {
+              tbl.style.width = '100%';
+              tbl.style.minWidth = '100%';
+              tbl.style.tableLayout = 'fixed';
+              tbl.style.borderCollapse = 'collapse';
+            }
+
+            clonedDoc.querySelectorAll('#capture-card #checklistTableBody td').forEach(td => {
+              td.style.verticalAlign = 'middle';
+            });
+
+            clonedDoc.querySelectorAll('#capture-card .slot-btn, #capture-card #checklistTableBody td span.inline-flex').forEach(el => {
+              const cls = el.className || '';
+              el.style.display = 'inline-block';
+              el.style.width = '46px';
+              el.style.minWidth = '46px';
+              el.style.minHeight = '42px';
+              el.style.padding = '5px 4px';
+              el.style.textAlign = 'center';
+              el.style.verticalAlign = 'middle';
+              el.style.lineHeight = '1.15';
+              el.style.borderRadius = '8px';
+              el.style.boxShadow = 'none';
+              el.style.opacity = '1';
+              el.style.visibility = 'visible';
+
+              if (cls.includes('bg-emerald-50')) {
+                el.style.backgroundColor = '#ecfdf5';
+                el.style.color = '#065f46';
+                el.style.border = '1.5px solid #6ee7b7';
+              } else if (cls.includes('bg-amber-50')) {
+                el.style.backgroundColor = '#fffbeb';
+                el.style.color = '#92400e';
+                el.style.border = '1.5px solid #fcd34d';
+              } else if (cls.includes('bg-rose-50')) {
+                el.style.backgroundColor = '#fff1f2';
+                el.style.color = '#9f1239';
+                el.style.border = '1.5px solid #fda4af';
+              } else {
+                el.style.backgroundColor = '#f1f5f9';
+                el.style.color = '#64748b';
+                el.style.border = '1px solid #cbd5e1';
+              }
+
+              const spans = el.querySelectorAll('span');
+              spans.forEach((sp, idx) => {
+                sp.style.display = 'block';
+                sp.style.textAlign = 'center';
+                if (idx === 0) {
+                  sp.style.fontSize = '15px';
+                  sp.style.fontWeight = '900';
+                  sp.style.lineHeight = '1.1';
+                } else {
+                  sp.style.fontSize = '9px';
+                  sp.style.fontWeight = '700';
+                  sp.style.marginTop = '2px';
+                  sp.style.lineHeight = '1.1';
+                }
+              });
+            });
+
+            clonedDoc.querySelectorAll('#toastContainer, #floatingExitScreenshotBtn').forEach(el => {
+              el.style.display = 'none';
+            });
+          }
+        });
+
+        const dateVal = document.getElementById('monitorDateInput')?.value || new Date().toISOString().slice(0, 10);
+        const filename = `Laporan_WAG_${dateVal}.png`;
+
+        await new Promise((resolve, reject) => {
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (!blob) return reject(new Error('Gagal mengonversi canvas ke PNG.'));
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              setTimeout(() => URL.revokeObjectURL(url), 2000);
+              resolve();
+            }, 'image/png');
+          } else {
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            resolve();
+          }
+        });
+
+        showToast('Gambar PNG berhasil diunduh.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat gambar: ' + err.message, 'error');
+      } finally {
+        if (!wasCleanMode) {
+          document.body.classList.remove('clean-screenshot-mode');
+        }
+        window.scrollTo(prevScrollX, prevScrollY);
+      }
+    }
 
     function copyWhatsAppReportText() {
       const dateStr = document.getElementById('monitorDateInput')?.value || '';
