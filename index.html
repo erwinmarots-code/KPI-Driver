@@ -1541,20 +1541,88 @@
     function setTodayMonitorDate() { document.getElementById('monitorDateInput').value = new Date().toISOString().slice(0,10); renderCeklisWAG(); }
     function toggleCleanScreenshotMode(on) { document.body.classList.toggle('clean-screenshot-mode', !!on); if (on) showToast('Mode tampilan penuh aktif. Tekan tombol bawah untuk keluar.', 'info', 2200); }
 
-    function downloadPosterImage() {
-      const card = document.getElementById('capture-card'); if (!card) return;
-      document.body.classList.add('clean-screenshot-mode');
-      showToast('Menyiapkan gambar...', 'info', 2000);
-      setTimeout(() => {
-        html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
-          const link = document.createElement('a');
-          link.download = `Laporan_WAG_${document.getElementById('monitorDateInput').value}.png`;
-          link.href = canvas.toDataURL('image/png'); link.click();
-          document.body.classList.remove('clean-screenshot-mode');
-          showToast('Gambar berhasil diunduh.', 'success');
-        }).catch(err => { document.body.classList.remove('clean-screenshot-mode'); showToast('Gagal membuat gambar: ' + err.message, 'error'); });
-      }, 300);
-    }
+    async function downloadPosterImage() {
+  const card = document.getElementById('capture-card');
+  if (!card) return;
+
+  // FIX B: Tunggu font siap sebelum render
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (e) {}
+  }
+
+  document.body.classList.add('clean-screenshot-mode');
+  showToast('Menyiapkan gambar...', 'info', 2500);
+
+  // Beri waktu rendering CSS + repaint
+  await new Promise(r => setTimeout(r, 500));
+
+  try {
+    const rect = card.getBoundingClientRect();
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      // FIX A: Force width cukup supaya tabel tidak overflow
+      width: Math.max(rect.width, 700),
+      height: card.scrollHeight,
+      windowWidth: Math.max(document.documentElement.scrollWidth, 900),
+      windowHeight: Math.max(card.scrollHeight, window.innerHeight),
+      // FIX A+C: onclone — modifikasi DOM sementara sebelum snapshot
+      onclone: (clonedDoc) => {
+        // 1. Hilangkan overflow di wrapper tabel
+        clonedDoc.querySelectorAll('#capture-card .overflow-x-auto').forEach(el => {
+          el.style.overflow = 'visible';
+          el.style.width = '100%';
+        });
+        // 2. Force lebar tabel & layout
+        const tbl = clonedDoc.querySelector('#capture-card .overflow-x-auto > table');
+        if (tbl) {
+          tbl.style.minWidth = '650px';
+          tbl.style.width = '100%';
+          tbl.style.tableLayout = 'fixed';
+        }
+        // 3. Force tombol slot terlihat (override flex column issue)
+        clonedDoc.querySelectorAll('#capture-card .slot-btn').forEach(btn => {
+          btn.style.display = 'inline-flex';
+          btn.style.flexDirection = 'column';
+          btn.style.alignItems = 'center';
+          btn.style.justifyContent = 'center';
+          btn.style.width = '44px';
+          btn.style.minWidth = '44px';
+          btn.style.height = '44px';
+          btn.style.minHeight = '44px';
+          btn.style.visibility = 'visible';
+          btn.style.opacity = '1';
+          // Force background & border inline (kalau Tailwind class tidak ter-capture)
+          const cls = btn.className || '';
+          if (cls.includes('bg-emerald-50')) btn.style.backgroundColor = '#ecfdf5';
+          else if (cls.includes('bg-amber-50')) btn.style.backgroundColor = '#fffbeb';
+          else if (cls.includes('bg-rose-50')) btn.style.backgroundColor = '#fff1f2';
+          else if (cls.includes('bg-slate-100')) btn.style.backgroundColor = '#f1f5f9';
+        });
+        // 4. Sembunyikan elemen absolute/fixed yang mungkin overlap
+        clonedDoc.querySelectorAll('#toastContainer, #floatingExitScreenshotBtn').forEach(el => {
+          el.style.display = 'none';
+        });
+        // 5. Pastikan body clone tidak punya overflow yang memotong
+        clonedDoc.body.style.overflow = 'visible';
+        clonedDoc.documentElement.style.overflow = 'visible';
+      }
+    });
+
+    const link = document.createElement('a');
+    link.download = `Laporan_WAG_${document.getElementById('monitorDateInput').value}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    document.body.classList.remove('clean-screenshot-mode');
+    showToast('Gambar berhasil diunduh.', 'success');
+  } catch (err) {
+    console.error(err);
+    document.body.classList.remove('clean-screenshot-mode');
+    showToast('Gagal membuat gambar: ' + err.message, 'error');
+  }
+}
 
     function copyWhatsAppReportText() {
       const dateStr = document.getElementById('monitorDateInput')?.value || '';
