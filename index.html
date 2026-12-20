@@ -1051,6 +1051,9 @@
       if (Array.isArray(data.drivers) && data.drivers.length) MASTER_DRIVERS = data.drivers.map(normalizeDriverRecord).filter(Boolean);
       if (Array.isArray(data.routes) && data.routes.length) MASTER_RUTE_SLA = data.routes.map(normalizeRouteRecord).filter(Boolean);
       if (Array.isArray(data.clients) && data.clients.length) MASTER_CLIENTS = data.clients;
+      // FIX 3: sinkronkan MASTER_HUBS & MASTER_DESTINATIONS dari data Sheet
+      if (Array.isArray(data.route_hubs) && data.route_hubs.length) MASTER_HUBS = data.route_hubs;
+      if (Array.isArray(data.route_destinations) && data.route_destinations.length) MASTER_DESTINATIONS = data.route_destinations;
       persist();
     }
     async function syncFromGoogleSheet(showToastOnSuccess=true) {
@@ -1106,7 +1109,15 @@
       if (view === 'tren') renderMonthlyTrend();
     }
 
-    function findRoute(asal, tujuan) { return MASTER_RUTE_SLA.find(r => r.asal === asal && r.tujuan === tujuan) || null; }
+    // FIX 3: findRoute case-insensitive
+    function findRoute(asal, tujuan) {
+      const a = safeStr(asal).toLowerCase();
+      const t = safeStr(tujuan).toLowerCase();
+      return MASTER_RUTE_SLA.find(r =>
+        safeStr(r.asal).toLowerCase() === a &&
+        safeStr(r.tujuan).toLowerCase() === t
+      ) || null;
+    }
 
     function computeSkorWA(trip, nowDate) {
       nowDate = nowDate || new Date();
@@ -1415,28 +1426,56 @@
       return result;
     }
 
+    // FIX 2: Cari trip yang AKTIF pada tanggal tertentu (termasuk yang sekarang sudah selesai)
+    function findTripActiveOnDate(driverName, dateStr) {
+      const dayStart = new Date(dateStr + 'T00:00:00');
+      const dayEnd = new Date(dateStr + 'T23:59:59');
+      return allTrips.find(t => {
+        if (t.supir !== driverName) return false;
+        const tB = parseSafeDate(t.berangkat);
+        if (!tB) return false;
+        if (tB > dayEnd) return false;
+        const tK = parseSafeDate(t.aktKembali);
+        if (tK && tK < dayStart) return false;
+        return true;
+      }) || null;
+    }
+
     function renderCeklisWAG() {
       const dateInput = document.getElementById('monitorDateInput');
       const dateStr = safeStr(dateInput?.value) || new Date().toISOString().slice(0,10);
       const filterMode = document.getElementById('rosterFilterSelect')?.value || 'ALL';
       const highlightSlot = document.getElementById('slotHighlightSelect')?.value || 'ALL';
+
       document.getElementById('cardDateSubtitle').textContent = 'Tanggal Pantauan: ' + formatTanggalIndonesia(dateStr);
       document.getElementById('cardFooterTimestamp').textContent = 'Dipantau: ' + formatDisplayDateTime(new Date()) + ' WITA';
+
       ['08:00','13:00','18:00'].forEach(s => {
         const th = document.getElementById('th-' + s); if (!th) return;
         th.className = `py-2.5 px-1.5 sm:px-2.5 text-center ${highlightSlot===s || highlightSlot==='ALL' ? 'bg-emerald-700' : ''}`;
       });
-      const activeTrips = allTrips.filter(t => t.status === 'Aktif');
-      const activeDriverNames = new Set(activeTrips.map(t => t.supir));
+
+      const tbody = document.getElementById('checklistTableBody');
+      if (!tbody) return;
+
+      // FIX 2: Cari trip yang AKTIF pada tanggal yang dilihat (bukan hanya trip status='Aktif' saat ini)
+      const tripsOnDate = {};
+      MASTER_DRIVERS.forEach(d => { tripsOnDate[d.nama] = findTripActiveOnDate(d.nama, dateStr); });
+
       let drivers = MASTER_DRIVERS.slice();
-      if (filterMode === 'ACTIVE_ONLY') drivers = drivers.filter(d => activeDriverNames.has(d.nama));
-      const tbody = document.getElementById('checklistTableBody'); if (!tbody) return;
-      if (!drivers.length) { tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">Tidak ada armada aktif.</td></tr>`; return; }
+      if (filterMode === 'ACTIVE_ONLY') drivers = drivers.filter(d => tripsOnDate[d.nama]);
+
+      if (!drivers.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">Tidak ada armada aktif pada tanggal ini.</td></tr>`;
+        return;
+      }
+
       let totalActive = 0, totalSlotsMet = 0, totalSlotsExpected = 0;
       const rowsHtml = drivers.map((d, idx) => {
-        const trip = activeTrips.find(t => t.supir === d.nama) || null;
+        const trip = tripsOnDate[d.nama];
         if (trip) totalActive++;
         let slotCells = '';
+
         if (trip) {
           const st = getSlotStatusForTrip(trip, dateStr);
           ['08:00','13:00','18:00'].forEach(s => {
@@ -1444,7 +1483,10 @@
             if (status !== '-') totalSlotsExpected++;
             if (status === '✓') totalSlotsMet++;
             const key = `${trip.noPO}_${dateStr}_${s}`;
-            const cls = status === '✓' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : status === '!' ? 'bg-amber-50 text-amber-800 border-amber-300' : status === 'X' ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-slate-100 text-slate-500 border-slate-300';
+            const cls = status === '✓' ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                      : status === '!' ? 'bg-amber-50 text-amber-800 border-amber-300'
+                      : status === 'X' ? 'bg-rose-50 text-rose-800 border-rose-300'
+                      : 'bg-slate-100 text-slate-500 border-slate-300';
             const hi = highlightSlot===s || highlightSlot==='ALL' ? 'ring-1 ring-emerald-300' : '';
             const timeHtml = slotData.time ? `<span class="text-[9px] font-bold text-slate-600 leading-none mt-0.5 whitespace-nowrap">${slotData.time}</span>` : '';
             slotCells += `<td class="py-2 px-1 text-center align-middle">
@@ -1459,17 +1501,19 @@
             slotCells += `<td class="py-2 px-1 text-center align-middle"><span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-1.5 py-1 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 font-black text-base leading-none">-</span></td>`;
           });
         }
+
         return `<tr class="hover:bg-slate-50">
           <td class="py-2 px-2 text-center text-xs font-bold text-slate-500">${idx+1}</td>
           <td class="py-2 px-2"><div class="text-xs font-bold text-slate-900">${escapeHtml(d.nama)}</div><div class="text-[10px] text-slate-500">${escapeHtml(d.nopol)}</div></td>
           <td class="py-2 px-2 text-xs">${trip ? `<span class="font-mono font-bold">${escapeHtml(trip.noPO)}</span><div class="text-[10px] text-slate-500 truncate">${escapeHtml(trip.tujuan)}</div>` : '<span class="text-slate-400">-</span>'}</td>
           ${slotCells}
-          <td class="py-2 px-2 text-center">${trip ? '<span class="text-xs font-bold text-emerald-700">Aktif</span>' : '<span class="text-xs text-slate-400">-</span>'}</td>
+          <td class="py-2 px-2 text-center">${trip ? (trip.status === 'Selesai' ? '<span class="text-xs font-bold text-slate-500">Selesai</span>' : '<span class="text-xs font-bold text-emerald-700">Aktif</span>') : '<span class="text-xs text-slate-400">-</span>'}</td>
         </tr>`;
       }).join('');
       tbody.innerHTML = rowsHtml;
-      const idle = MASTER_DRIVERS.length - activeTrips.length;
-      document.getElementById('statSupirAktif').textContent = activeTrips.length + ' Supir';
+
+      const idle = MASTER_DRIVERS.length - Object.values(tripsOnDate).filter(Boolean).length;
+      document.getElementById('statSupirAktif').textContent = totalActive + ' Supir';
       document.getElementById('statSlotTerpenuhi').textContent = totalSlotsMet + ' / ' + totalSlotsExpected;
       const pct = totalSlotsExpected ? (totalSlotsMet/totalSlotsExpected)*100 : 0;
       document.getElementById('statKepatuhanPct').textContent = fmtPct(pct);
@@ -1544,8 +1588,25 @@
       const badge = document.getElementById('supirCountBadge'); if (badge) badge.textContent = `${MASTER_DRIVERS.length} Supir Terdaftar`;
       const tSupir = document.getElementById('tripSupir'); if (tSupir) tSupir.innerHTML = `<option value="">-- Pilih Supir --</option>` + MASTER_DRIVERS.map(d => `<option value="${escapeHtml(d.nama)}" data-nopol="${escapeHtml(d.nopol)}">${escapeHtml(d.nama)}</option>`).join('');
       const tClient = document.getElementById('tripClient'); if (tClient) tClient.innerHTML = MASTER_CLIENTS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      const tAsal = document.getElementById('tripAsal'); if (tAsal) tAsal.innerHTML = `<option value="">-- Pilih Hub --</option>` + MASTER_HUBS.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
-      const tTujuan = document.getElementById('tripTujuan'); if (tTujuan) tTujuan.innerHTML = `<option value="">-- Pilih Tujuan --</option>` + MASTER_DESTINATIONS.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
+      // FIX 3: dropdown Hub/DC dinamis dari MASTER_RUTE_SLA aktual
+      const tAsal = document.getElementById('tripAsal');
+      if (tAsal) {
+        const curAsal = tAsal.value;
+        const hubs = [...new Set(MASTER_RUTE_SLA.map(r => safeStr(r.asal)).filter(Boolean))];
+        if (hubs.length === 0) hubs.push(...MASTER_HUBS);
+        tAsal.innerHTML = `<option value="">-- Pilih Hub --</option>` + hubs.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+        if (hubs.includes(curAsal)) tAsal.value = curAsal;
+      }
+      const tTujuan = document.getElementById('tripTujuan');
+      if (tTujuan) {
+        const curTujuan = tTujuan.value;
+        const dests = [...new Set(MASTER_RUTE_SLA.map(r => safeStr(r.tujuan)).filter(Boolean))];
+        if (dests.length === 0) dests.push(...MASTER_DESTINATIONS);
+        tTujuan.innerHTML = `<option value="">-- Pilih Tujuan --</option>` + dests.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        if (dests.includes(curTujuan)) tTujuan.value = curTujuan;
+      }
+
       const fPeriode = document.getElementById('filterPeriode');
       if (fPeriode) { const cur = fPeriode.value; const per = [...new Set(allTrips.map(t=>t.periode).filter(Boolean))].sort(); fPeriode.innerHTML = `<option value="ALL">Semua Periode</option>` + per.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join(''); fPeriode.value = per.includes(cur) ? cur : (per[0] || 'ALL'); }
     }
@@ -1755,6 +1816,8 @@
       badge.className = `w-full rounded-xl border px-3.5 py-3 text-sm font-bold flex items-center justify-between ${onTime ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800'}`;
     }
     function applyLokasiTemplate() { const sel = document.getElementById('lokTemplate'); const inp = document.getElementById('lokKeterangan'); if (sel.value && inp) inp.value = sel.value; }
+
+    // FIX 1: Pakai JSONP GET untuk log_location supaya bisa baca respons & tampilkan error
     async function handleSaveLokasi(ev) {
       ev.preventDefault();
       if (!currentLokasiTrip) { showToast('Pilih No. PO dulu.', 'error'); return; }
@@ -1762,23 +1825,65 @@
       const waktu = toSheetDateTimeStr(document.getElementById('lokWaktu').value);
       const ket = safeStr(document.getElementById('lokKeterangan').value);
       if (!waktu || !ket) { showToast('Waktu & keterangan wajib diisi.', 'error'); return; }
-      const d = parseSafeDate(waktu); const minutes = d.getHours() * 60 + d.getMinutes(); const slots = [8*60, 13*60, 18*60];
+
+      const d = parseSafeDate(waktu);
+      if (!d) { showToast('Format waktu tidak valid: ' + waktu, 'error'); return; }
+      const minutes = d.getHours() * 60 + d.getMinutes();
+      const slots = [8*60, 13*60, 18*60];
       const nearest = slots.reduce((p, c) => Math.abs(minutes - c) < Math.abs(minutes - p) ? c : p, slots[0]);
-      const selisih = Math.abs(minutes - nearest); const onTime = selisih <= 60;
+      const selisih = Math.abs(minutes - nearest);
+      const onTime = selisih <= 60;
       const status = onTime ? 'Sesuai Jadwal' : 'Di Luar Toleransi';
-      const payload = { action: 'log_location', no_po: currentLokasiTrip.noPO, waktu_lapor: waktu, keterangan: ket };
+
       setButtonLoading(btn, true, 'Menyimpan...');
       try {
-        const result = await sendToServer(payload);
-        if (result.status !== 'ok') {
-          allLocationLogs.unshift(normalizeLogRecord({ no_po: payload.no_po, nama_supir: currentLokasiTrip.supir, waktu_lapor: waktu, status_kepatuhan: status, keterangan: ket }));
-          persist(); renderAll(); populateAllDropdowns();
+        let result;
+        if (!currentWebAppUrl) {
+          allLocationLogs.unshift(normalizeLogRecord({ no_po: currentLokasiTrip.noPO, nama_supir: currentLokasiTrip.supir, waktu_lapor: waktu, status_kepatuhan: status, keterangan: ket }));
+          persist();
+          result = { status: 'local', message: 'Tersimpan lokal (belum terhubung Apps Script)' };
+        } else {
+          try {
+            const resp = await jsonpRequest(currentWebAppUrl, {
+              action: 'log_location',
+              no_po: currentLokasiTrip.noPO,
+              waktu_lapor: waktu,
+              keterangan: ket,
+              api_key: currentApiKey || ''
+            });
+            if (resp && resp.status === 'ok') {
+              result = { status: 'ok', message: resp.message || 'Log lokasi tersimpan.' };
+              try {
+                const full = await jsonpRequest(currentWebAppUrl, { action: 'read_all', api_key: currentApiKey || '' });
+                if (full && full.status === 'ok') applyServerData(full);
+              } catch (e2) { console.warn('Refresh setelah simpan gagal:', e2); }
+            } else {
+              result = { status: 'error', message: (resp && resp.message) || 'Gagal menyimpan (respons server tidak valid)' };
+            }
+          } catch (e) {
+            result = { status: 'error', message: 'Koneksi gagal: ' + e.message };
+          }
         }
-        sessionLogs.unshift({ ts: new Date().toISOString(), sheet: 'Log_Update_Lokasi_6_Jam', noPO: payload.no_po, supir: currentLokasiTrip.supir, summary: `${waktu} — ${ket} (${status})`, status: result.status === 'ok' ? 'Terkirim' : 'Tersimpan Lokal' });
-        persist(); renderSessionLogs(); showToast(result.message || 'Log lokasi tersimpan.', 'success');
-        document.getElementById('lokKeterangan').value = ''; onLokasiPOChange(); renderCeklisWAG();
-      } catch (e) { console.error(e); showToast('Gagal: ' + e.message, 'error', 5000); } finally { setButtonLoading(btn, false); }
+
+        if (result.status === 'error') {
+          showToast('❌ ' + result.message, 'error', 6000);
+          return;
+        }
+        sessionLogs.unshift({ ts: new Date().toISOString(), sheet: 'Log_Update_Lokasi_6_Jam', noPO: currentLokasiTrip.noPO, supir: currentLokasiTrip.supir, summary: `${waktu} — ${ket} (${status})`, status: result.status === 'ok' ? 'Terkirim' : 'Tersimpan Lokal' });
+        persist(); renderSessionLogs();
+        showToast(result.message || 'Log lokasi tersimpan.', 'success');
+        document.getElementById('lokKeterangan').value = '';
+        onLokasiPOChange();
+        renderCeklisWAG();
+        renderAll();
+      } catch (e) {
+        console.error(e);
+        showToast('Gagal: ' + e.message, 'error', 5000);
+      } finally {
+        setButtonLoading(btn, false);
+      }
     }
+
     function copyLokasiRowToClipboard() {
       if (!currentLokasiTrip) { showToast('Pilih PO dulu.', 'error'); return; }
       const rows = [currentLokasiTrip.noPO, currentLokasiTrip.supir, toSheetDateTimeStr(document.getElementById('lokWaktu').value), safeStr(document.getElementById('lokKeterangan').value)];
