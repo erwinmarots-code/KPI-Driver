@@ -2084,7 +2084,7 @@
     }
     function applyLokasiTemplate() { const sel = document.getElementById('lokTemplate'); const inp = document.getElementById('lokKeterangan'); if (sel.value && inp) inp.value = sel.value; }
 
-    // FIX 1: Pakai JSONP GET untuk log_location supaya bisa baca respons & tampilkan error
+    // FIX 1: JSONP GET log_location ditangani langsung oleh doGet() di Code.gs.
     async function handleSaveLokasi(ev) {
       ev.preventDefault();
       if (!currentLokasiTrip) { showToast('Pilih No. PO dulu.', 'error'); return; }
