@@ -1727,16 +1727,34 @@
               td.style.verticalAlign = 'middle';
             });
 
-            clonedDoc.querySelectorAll('#capture-card .slot-btn, #capture-card #checklistTableBody td span.inline-flex').forEach(el => {
-              const cls = el.className || '';
-              el.style.display = 'inline-block';
+            // html2canvas pada beberapa browser tidak menggambar teks di dalam
+            // elemen BUTTON secara konsisten. Ubah tombol status pada dokumen
+            // clone menjadi DIV sebelum proses rasterisasi; DOM aplikasi asli
+            // tidak disentuh dan fungsi klik/override tetap berjalan normal.
+            clonedDoc.querySelectorAll('#capture-card .slot-btn').forEach(button => {
+              const replacement = clonedDoc.createElement('div');
+              replacement.className = button.className;
+              replacement.innerHTML = button.innerHTML;
+              replacement.setAttribute('data-png-status', '1');
+              button.replaceWith(replacement);
+            });
+
+            clonedDoc.querySelectorAll('#capture-card [data-png-status="1"], #capture-card #checklistTableBody td span.inline-flex').forEach(el => {
+              const cls = typeof el.className === 'string' ? el.className : '';
+              el.style.display = 'flex';
+              el.style.flexDirection = 'column';
+              el.style.alignItems = 'center';
+              el.style.justifyContent = 'center';
+              el.style.boxSizing = 'border-box';
               el.style.width = '46px';
               el.style.minWidth = '46px';
-              el.style.minHeight = '42px';
+              el.style.height = '46px';
+              el.style.minHeight = '46px';
               el.style.padding = '5px 4px';
               el.style.textAlign = 'center';
               el.style.verticalAlign = 'middle';
               el.style.lineHeight = '1.15';
+              el.style.fontFamily = 'Arial, sans-serif';
               el.style.borderRadius = '8px';
               el.style.boxShadow = 'none';
               el.style.opacity = '1';
@@ -1760,10 +1778,12 @@
                 el.style.border = '1px solid #cbd5e1';
               }
 
-              const spans = el.querySelectorAll('span');
-              spans.forEach((sp, idx) => {
+              el.querySelectorAll('span').forEach((sp, idx) => {
                 sp.style.display = 'block';
+                sp.style.width = '100%';
                 sp.style.textAlign = 'center';
+                sp.style.color = 'inherit';
+                sp.style.fontFamily = 'Arial, sans-serif';
                 if (idx === 0) {
                   sp.style.fontSize = '15px';
                   sp.style.fontWeight = '900';
