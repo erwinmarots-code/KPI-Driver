@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>📍</text></svg>">
   <title>Sistem Terpadu Operasional Armada, Ceklis WAG &amp; KPI Supir</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -45,7 +46,6 @@
       gap: 20px;
     }
 
-    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -103,7 +103,6 @@
     .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); }
     .btn-outline:hover:not(:disabled) { background: #f8fafc; }
 
-    /* Tabs */
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -130,7 +129,6 @@
     .tab-pane { display: none; flex-direction: column; gap: 20px; }
     .tab-pane.active { display: flex; }
 
-    /* Status Banner */
     .status-banner {
       display: none;
       padding: 12px 16px;
@@ -144,7 +142,6 @@
     .status-banner.error { background: var(--red-soft); color: #b91c1c; border-color: #fecaca; }
     .status-banner.success { background: var(--emerald-soft); color: #047857; border-color: #a7f3d0; }
 
-    /* Panel */
     .panel {
       background: var(--bg-card);
       border-radius: 18px;
@@ -153,7 +150,6 @@
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
 
-    /* Hero WAG */
     .wag-hero {
       background: linear-gradient(135deg, var(--navy-dark) 0%, #0d2b38 100%);
       color: #fff;
@@ -196,7 +192,6 @@
     }
     .sla-label { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: 0.05em; }
 
-    /* Stat Cards */
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -222,7 +217,6 @@
     .progress-mini { height: 5px; background: #e2e8f0; border-radius: 99px; margin-top: 8px; overflow: hidden; }
     .progress-mini > div { height: 100%; background: var(--emerald); border-radius: 99px; transition: width 0.3s; }
 
-    /* Tables */
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
 
@@ -354,7 +348,6 @@
 
     .chart-box { padding: 20px 24px; height: 340px; }
 
-    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -407,7 +400,6 @@
     <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="hideBanner()">Tutup</button>
   </div>
 
-  <!-- Toolbar -->
   <div class="toolbar">
     <div class="toolbar-group">
       <label for="filterPeriode">Periode KPI:</label>
@@ -425,7 +417,6 @@
     </div>
   </div>
 
-  <!-- Navigasi Tab -->
   <div class="tabs">
     <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">Ringkasan WAG &amp; KPI</button>
     <button class="tab-btn" data-tab="tab-wag" onclick="switchTab('tab-wag')">Ceklis WAG 6 Jam</button>
@@ -433,7 +424,6 @@
     <button class="tab-btn" data-tab="tab-master" onclick="switchTab('tab-master')">Master Supir &amp; Plat</button>
   </div>
 
-  <!-- TAB 1: RINGKASAN -->
   <div id="tab-overview" class="tab-pane active">
     <section class="panel" id="wagSectionContainer"></section>
     <section class="panel" id="kpiSectionContainer"></section>
@@ -448,17 +438,14 @@
     </section>
   </div>
 
-  <!-- TAB 2: WAG ONLY -->
   <div id="tab-wag" class="tab-pane">
     <section class="panel" id="wagTabContainer"></section>
   </div>
 
-  <!-- TAB 3: KPI ONLY -->
   <div id="tab-kpi" class="tab-pane">
     <section class="panel" id="kpiTabContainer"></section>
   </div>
 
-  <!-- TAB 4: MASTER DRIVER -->
   <div id="tab-master" class="tab-pane">
     <section class="panel">
       <div class="panel-header">
@@ -485,7 +472,6 @@
 
 </div>
 
-<!-- Modal Input WAG -->
 <div class="modal-backdrop" id="waModal">
   <div class="modal-card">
     <h3>Input Laporan Lokasi WAG</h3>
@@ -533,11 +519,8 @@
 </div>
 
 <script>
-  /**
-   * Isi URL Web App Google Apps Script jika file ini di-host di GitHub Pages / luar Apps Script.
-   * Jika dibuka langsung di dalam Google Apps Script iframe, otomatis memakai google.script.run.
-   */
-  const GAS_WEB_APP_URL = '';
+  // Ganti dengan URL Web App Google Apps Script Anda jika dibuka dari GitHub / luar Apps Script
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID_ANDA/exec';
 
   const SLOT_META = {
     OK:      { icon: '✓', label: 'Tepat Waktu', css: 'slot-OK' },
@@ -568,8 +551,8 @@
             .getAllSystemData(periode, tanggal);
         });
       }
-      if (!GAS_WEB_APP_URL) {
-        return Promise.reject(new Error('GAS_WEB_APP_URL belum diatur untuk mode GitHub/eksternal.'));
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('DEPLOYMENT_ID_ANDA')) {
+        return Promise.reject(new Error('Isi GAS_WEB_APP_URL dengan URL /exec deployment Apps Script Anda.'));
       }
       const url = `${GAS_WEB_APP_URL}?action=api&periode=${encodeURIComponent(periode)}&tanggal=${encodeURIComponent(tanggal)}`;
       return fetch(url).then(res => {
@@ -587,8 +570,8 @@
             .saveWaChecklistEntry_(payload);
         });
       }
-      if (!GAS_WEB_APP_URL) {
-        return Promise.reject(new Error('GAS_WEB_APP_URL belum diatur untuk mode GitHub/eksternal.'));
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('DEPLOYMENT_ID_ANDA')) {
+        return Promise.reject(new Error('Isi GAS_WEB_APP_URL dengan URL /exec deployment Apps Script Anda.'));
       }
       return fetch(GAS_WEB_APP_URL, {
         method: 'POST',
